@@ -51,6 +51,7 @@ button:active{transform:translateY(2px)}
 /* hero */
 .hero{text-align:center;padding:6px 0 2px}
 .doodle{width:min(300px,72vw);height:auto;display:block;margin:0 auto}
+.setupBanner{width:100%;max-width:640px;aspect-ratio:16/9;object-fit:cover;display:block;margin:4px auto 10px;border-radius:22px;border:3px solid #fff;box-shadow:0 12px 26px rgba(10,74,140,.20)}
 h1{font-size:clamp(52px,15vw,84px);font-weight:900;margin:2px 0 0;line-height:1.05;letter-spacing:-.5px}
 h1 .q{color:var(--coral)}
 .tag{font-size:19px;font-weight:700;color:var(--muted);margin:6px 0 18px}
@@ -476,19 +477,7 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
   <section id="s-setup" class="screen on">
     <div class="homeBar"><a class="homeLink" href="https://abdul-maz.github.io/kashta-games/" aria-label="العودة لصفحة ألعاب الكشتة">🏠 ألعاب الكشتة</a></div>
     <div class="hero">
-      <svg class="doodle" viewBox="0 0 320 130" aria-hidden="true">
-        <path d="M18 108 Q70 20 118 78 T222 66" fill="none" stroke="#0b6bcb" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 16"/>
-        <circle cx="248" cy="46" r="30" fill="#ffc531" stroke="#102a43" stroke-width="5"/>
-        <circle cx="238" cy="40" r="4" fill="#102a43"/><circle cx="258" cy="40" r="4" fill="#102a43"/>
-        <path d="M236 56 Q248 66 260 56" fill="none" stroke="#102a43" stroke-width="5" stroke-linecap="round"/>
-        <g transform="rotate(38 292 96)">
-          <rect x="282" y="58" width="20" height="52" rx="4" fill="#ff6b4a" stroke="#102a43" stroke-width="4"/>
-          <path d="M282 110 L292 128 L302 110 Z" fill="#ffe3c2" stroke="#102a43" stroke-width="4" stroke-linejoin="round"/>
-          <path d="M288 120 L292 128 L296 120 Z" fill="#102a43"/>
-        </g>
-        <path d="M40 34 l5 12 12 2 -9 8 3 12 -11-7 -11 7 3-12 -9-8 12-2z" fill="#12a150"/>
-        <path d="M150 22 q10-14 24 0 q-12 10-24 0" fill="#ff6b4a"/>
-      </svg>
+      <img class="setupBanner" src="banner.webp" alt="بنر رسمتها؟ لوحة رسم عليها جمل وخيمة وأقلام ملونة">
       <h1>رسمتها<span class="q">؟</span></h1>
       <p class="tag">واحد يرسم… والشلة تخمّن!</p>
     </div>
