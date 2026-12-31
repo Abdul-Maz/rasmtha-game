@@ -470,6 +470,12 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
   .pick{min-height:56px;font-size:18px;padding:10px 12px}
   .pick .dot{width:36px;height:36px}
 }
+
+/* perf: lighter on mobile */
+@media (max-width:700px){
+ *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .float-q,.twinkle,.box-wiggle,.pulse-dot{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -480,7 +486,7 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
   <section id="s-setup" class="screen on">
     <div class="homeBar"><a class="homeLink" href="https://abdul-maz.github.io/kashta-games/" aria-label="العودة لصفحة ألعاب الكشتة">🏠 ألعاب الكشتة</a></div>
     <div class="hero">
-      <img class="setupBanner" src="banner.webp" alt="بنر رسمتها؟ لوحة رسم عليها جمل وخيمة وأقلام ملونة">
+      <img decoding="async" class="setupBanner" src="banner.webp" alt="بنر رسمتها؟ لوحة رسم عليها جمل وخيمة وأقلام ملونة">
       <h1>رسمتها<span class="q">؟</span></h1>
       <p class="tag">واحد يرسم… والشلة تخمّن!</p>
     </div>
