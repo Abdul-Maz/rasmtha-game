@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>رسمتها؟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#102a43; --blue:#0b6bcb; --sky:#dff2ff; --sky2:#bfe7ff;
+  --coral:#ff6b4a; --green:#12a150; --yellow:#ffc531; --red:#e03131;
+  --card:#ffffff; --muted:#5b7a94; --line:#cfe6f5;
+  --shadow:0 10px 0 rgba(16,42,67,.10),0 18px 34px rgba(16,42,67,.14);
+}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{
+  font-family:"Rubik",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  background:
+    radial-gradient(420px 260px at 85% -60px, #fff3b0 0 40%, transparent 41%),
+    radial-gradient(520px 340px at -120px 30%, #aee3ff 0 55%, transparent 56%),
+    linear-gradient(180deg,var(--sky) 0%,#eef9ff 55%,#fff7e0 100%);
+  color:var(--ink); min-height:100dvh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overscroll-behavior:none;
+}
+.wrap{max-width:620px;margin:0 auto;padding:14px 16px 26px}
+@media(min-width:900px){.wrap{max-width:760px}}
+button{font-family:inherit;cursor:pointer;border:0;min-height:48px}
+button:active{transform:translateY(2px)}
+.screen{display:none;animation:pop .25s ease}
+.screen.on{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.screen{animation:none}button:active{transform:none}}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;min-height:48px}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(16,42,67,.08)}
+.exit{background:var(--red);color:#fff;font-weight:900;font-size:16px;border-radius:999px;padding:10px 20px;box-shadow:0 4px 0 #a61e1e}
+
+/* hero */
+.hero{text-align:center;padding:6px 0 2px}
+.doodle{width:min(300px,72vw);height:auto;display:block;margin:0 auto}
+h1{font-size:clamp(52px,15vw,84px);font-weight:900;margin:2px 0 0;line-height:1.05;letter-spacing:-.5px}
+h1 .q{color:var(--coral)}
+.tag{font-size:19px;font-weight:700;color:var(--muted);margin:6px 0 18px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);padding:20px}
+.card h2{margin:0 0 14px;font-size:22px;font-weight:900}
+.names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+
+.nameRow{min-width:0;display:flex;align-items:center;gap:8px;background:#f2f9ff;border:2px solid var(--line);border-radius:16px;padding:6px 10px 6px 6px}
+.nameRow .dot{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:16px}
+.nameRow input{flex:1 1 0;width:0;min-width:0;border:0;background:transparent;font-family:inherit;font-size:18px;font-weight:700;color:var(--ink);outline:none;min-height:40px}
+.nameRow input::placeholder{color:#9db8cc;font-weight:500}
+.del{flex:0 0 auto;width:36px;height:36px;min-height:36px;border-radius:50%;background:#ffe3e3;color:var(--red);font-size:18px;font-weight:900;line-height:1}
+.addBtn{width:100%;margin-top:12px;background:#e8f6ff;color:var(--blue);border:2px dashed #8ec9f2;border-radius:16px;font-size:18px;font-weight:900;padding:12px}
+.label{font-size:17px;font-weight:900;margin:20px 0 10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.seg button{background:#f2f9ff;border:3px solid var(--line);border-radius:18px;font-size:18px;font-weight:900;color:var(--ink);padding:14px 6px;line-height:1.25}
+.seg button small{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.seg button.sel{background:var(--yellow);border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.big{width:100%;border-radius:22px;font-size:26px;font-weight:900;padding:18px;color:#fff;background:var(--green);box-shadow:0 6px 0 #0b6e37;margin-top:22px}
+.big.blue{background:var(--blue);box-shadow:0 6px 0 #074a8a}
+.big.coral{background:var(--coral);box-shadow:0 6px 0 #c44a2e}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;text-align:center}
+.how div{background:rgba(255,255,255,.75);border:2px solid var(--line);border-radius:18px;padding:12px 6px;font-weight:800;font-size:15px;line-height:1.4}
+.how .ic{font-size:30px;display:block;margin-bottom:2px}
+
+/* pass / reveal */
+.center{text-align:center}
+.avatar{width:128px;height:128px;border-radius:50%;margin:18px auto 6px;display:grid;place-items:center;color:#fff;font-size:58px;font-weight:900;border:5px solid var(--ink);box-shadow:var(--shadow)}
+.passName{font-size:clamp(38px,11vw,56px);font-weight:900;margin:8px 0 4px;line-height:1.15;word-break:break-word}
+.sub{font-size:20px;font-weight:700;color:var(--muted);margin:0 0 8px}
+.secretBox{margin:18px 0;background:var(--ink);color:#fff;border-radius:26px;padding:34px 16px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:none}
+.secretBox .cat{font-size:17px;font-weight:800;color:var(--yellow)}
+.secretBox .word{font-size:clamp(40px,12vw,64px);font-weight:900;line-height:1.2}
+.secretBox .hint{font-size:18px;font-weight:700;color:#bcd7ea}
+.secretBox.shown{background:#fff;color:var(--ink);border:4px dashed var(--coral)}
+.secretBox.shown .hint{color:var(--muted)}
+.rowBtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.ghost{background:#fff;border:3px solid var(--ink);color:var(--ink);border-radius:20px;font-size:20px;font-weight:900;padding:16px 8px;box-shadow:0 5px 0 var(--ink)}
+.ghost:disabled{opacity:.35;box-shadow:none}
+.rowBtns .big{margin-top:0}
+
+/* draw */
+.drawHead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.timer{flex:1;background:#fff;border:3px solid var(--ink);border-radius:999px;height:48px;position:relative;overflow:hidden}
+.timerFill{position:absolute;inset:0;width:100%;background:linear-gradient(90deg,#2fbf71,#ffc531);transform-origin:right center}
+.timerNum{position:relative;z-index:1;display:grid;place-items:center;height:100%;font-size:24px;font-weight:900}
+.timer.low .timerFill{background:var(--red)}
+.timer.low .timerNum{color:#fff}
+.canvasWrap{background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+canvas{display:block;width:100%;height:440px;height:min(54vh,540px);height:min(54dvh,540px);min-height:340px;touch-action:none;cursor:crosshair;background:
+  radial-gradient(circle,#e3eef6 1.4px,transparent 1.5px) 0 0/26px 26px,#fff}
+@media(min-width:900px){canvas{height:520px}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:12px 0 4px}
+.swatch{width:48px;height:48px;min-height:48px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line),0 3px 0 rgba(16,42,67,.15);padding:0}
+.swatch.sel{box-shadow:0 0 0 4px var(--ink);transform:scale(1.12)}
+.toolBtn{width:52px;height:52px;min-height:52px;border-radius:16px;background:#fff;border:3px solid var(--line);font-size:24px;display:grid;place-items:center;padding:0}
+.toolBtn.sel{border-color:var(--ink);background:var(--yellow)}
+.toolBtn .sz{border-radius:50%;background:var(--ink);display:block}
+.guessBtn{width:100%;margin-top:14px;background:var(--green);color:#fff;font-size:30px;font-weight:900;border-radius:22px;padding:18px;box-shadow:0 6px 0 #0b6e37}
+
+/* Phone + iPad responsive rules are grouped at the end of this stylesheet. */
+
+/* overlay */
+.overlay{position:fixed;inset:0;background:rgba(16,42,67,.62);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.overlay.on{display:flex}
+.sheet{background:#fff;border-radius:28px;border:3px solid var(--ink);width:100%;max-width:560px;max-height:86dvh;overflow:auto;padding:22px;animation:up .22s ease}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 6px;font-size:30px;font-weight:900;text-align:center}
+.sheet p{text-align:center;font-size:18px;font-weight:700;color:var(--muted);margin:0 0 16px}
+.pickGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pick{display:flex;align-items:center;gap:10px;background:#f2f9ff;border:3px solid var(--line);border-radius:18px;padding:12px;font-size:20px;font-weight:900;color:var(--ink);text-align:right;min-height:64px}
+.pick .dot{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900}
+.pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* results */
+.bigWord{font-size:clamp(44px,13vw,68px);font-weight:900;text-align:center;margin:10px 0 2px;line-height:1.2}
+.face{font-size:76px;text-align:center;line-height:1.1}
+.points{text-align:center;font-size:21px;font-weight:800;margin:6px 0 18px;line-height:1.7}
+.points b{color:var(--green)}
+.stand{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+.standRow{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-size:19px;font-weight:800}
+.standRow .dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;flex:0 0 auto}
+.standRow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.standRow .sc{font-size:22px;font-weight:900}
+.standRow.first{border-color:var(--yellow);background:#fff8dd;box-shadow:0 4px 0 var(--yellow)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:20px 0 8px;text-align:center}
+.pod{flex:1;max-width:160px}
+.pod .avatar{width:84px;height:84px;font-size:38px;margin:0 auto 6px;border-width:4px}
+.pod .nm{font-weight:900;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{font-weight:900;color:var(--muted)}
+.pod .bar{border:3px solid var(--ink);border-bottom:0;border-radius:14px 14px 0 0;margin-top:8px;display:grid;place-items:center;font-size:34px}
+.pod.p1 .bar{height:104px;background:var(--yellow)}
+.pod.p2 .bar{height:72px;background:#dbe9f4}
+.pod.p3 .bar{height:50px;background:#ffd9b8}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-16px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg)}}
+
+/* ============================================================
+   Phone + iPad layout
+   - Phone: one comfortable column; the draw screen always fits
+     the viewport height so timer, tools and the guess button
+     stay on screen.
+   - iPad portrait: wider column, larger type and touch targets,
+     content centred in the height.
+   - iPad landscape: setup splits into two columns, standings go
+     three-across, and the canvas uses nearly the whole display.
+   ============================================================ */
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+.wrap{
+  width:100%;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+button{touch-action:manipulation}
+.how div,.seg button,.pick span:last-child,.standRow .nm,.pod{min-width:0}
+
+/* draw screen fits the viewport on every device */
+body.drawing .wrap,.wrap:has(#s-draw.on){
+  max-width:100%;
+  height:calc(100vh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding-top:10px;padding-bottom:10px;
+  padding-left:max(12px,env(safe-area-inset-left,0px));
+  padding-right:max(12px,env(safe-area-inset-right,0px));
+}
+#s-draw.on{display:flex;flex-direction:column;height:100%;min-height:0}
+.drawHead{flex:0 0 auto;margin-bottom:8px}
+.drawHead .exit{flex:0 0 auto}
+.timer{min-width:0;height:46px}
+.canvasWrap{flex:1 1 auto;min-height:0;display:flex}
+#s-draw canvas{flex:1 1 auto;width:100%;height:100%;min-height:0}
+.tools{
+  flex:0 0 auto;display:grid;gap:8px;justify-content:center;
+  grid-template-columns:repeat(6,minmax(0,52px));margin:10px 0 2px;
+}
+.swatch,.toolBtn{width:100%;height:auto;aspect-ratio:1;min-height:44px}
+.guessBtn{flex:0 0 auto;margin-top:10px;padding:14px;font-size:27px}
+
+#revealName{font-size:34px}
+
+/* phones: slimmer name rows so a typed name actually fits */
+@media(max-width:699px){
+  .wrap{
+    padding-left:max(12px,env(safe-area-inset-left,0px));
+    padding-right:max(12px,env(safe-area-inset-right,0px));
+  }
+  .card{padding:16px}
+  .nameRow{gap:6px;padding:5px 7px 5px 5px}
+  .nameRow .dot{width:28px;height:28px;font-size:14px}
+  .nameRow input{font-size:17px}
+  .del{width:30px;height:30px;min-height:30px;font-size:16px}
+  .seg button{font-size:16px;padding:12px 4px}
+  .seg button small{font-size:12px}
+}
+
+/* small phones */
+@media(max-width:380px){
+  .wrap{padding-top:10px;padding-bottom:20px}
+  h1{font-size:clamp(44px,15vw,56px)}
+  .tag{font-size:17px;margin-bottom:14px}
+  .card{padding:16px;border-radius:22px}
+  .card h2{font-size:20px;margin-bottom:10px}
+  .names{gap:8px}
+  .nameRow{gap:6px;padding:5px 8px 5px 5px}
+  .nameRow .dot{width:30px;height:30px;font-size:14px}
+  .nameRow input{font-size:17px;min-height:38px}
+  .del{width:32px;height:32px;min-height:32px}
+  .label{font-size:16px;margin:16px 0 8px}
+  .seg{gap:8px}
+  .seg button{font-size:16px;padding:12px 4px}
+  .big{font-size:23px;padding:16px;margin-top:18px}
+  .how{gap:8px;margin-top:12px}
+  .how div{font-size:13px;padding:10px 4px}
+  .how .ic{font-size:26px}
+  .avatar{width:104px;height:104px;font-size:48px}
+  .secretBox{min-height:170px;padding:26px 12px}
+  .rowBtns{gap:10px}
+  .rowBtns .ghost,.rowBtns .big{font-size:19px;padding:14px 6px}
+  .standRow{font-size:17px;padding:9px 12px}
+  .pod .avatar{width:68px;height:68px;font-size:32px}
+  .pod.p1 .bar{height:84px}.pod.p2 .bar{height:60px}.pod.p3 .bar{height:44px}
+  body.drawing .wrap,.wrap:has(#s-draw.on){padding-top:8px;padding-bottom:8px}
+  .tools{gap:6px}
+  .guessBtn{font-size:24px;padding:12px}
+}
+@media(max-width:359px){
+  .names{grid-template-columns:minmax(0,1fr)}
+  .pickGrid{grid-template-columns:minmax(0,1fr)}
+}
+
+/* iPad and other large screens */
+@media(min-width:700px){
+  .wrap{
+    max-width:min(94vw,980px);
+    padding-top:24px;padding-bottom:36px;
+    padding-left:max(28px,env(safe-area-inset-left,0px));
+    padding-right:max(28px,env(safe-area-inset-right,0px));
+  }
+  #s-pass,#s-reveal,#s-result,#s-final{width:100%;max-width:880px;margin-inline:auto}
+  #s-setup.on,#s-pass.on,#s-reveal.on,#s-result.on,#s-final.on{
+    min-height:calc(100vh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 60px);
+    min-height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 60px);
+  }
+  #s-setup.on{display:flex;flex-direction:column;justify-content:center}
+  #s-pass.on,#s-reveal.on{display:flex;flex-direction:column}
+  #s-pass .center,#s-reveal .center{
+    flex:1;display:flex;flex-direction:column;justify-content:center;
+  }
+  #s-result.on,#s-final.on{display:flex;flex-direction:column}
+  /* content centres in the height, exit stays pinned at the top */
+  #s-result .face{margin-top:auto}
+  #nextBtn{margin-bottom:auto}
+  #s-final .center{margin-top:auto}
+  #newPlayersBtn{margin-bottom:auto}
+
+  .doodle{width:min(380px,60vw)}
+  h1{font-size:96px}
+  .tag{font-size:24px;margin-bottom:24px}
+  .card{padding:30px;border-radius:32px}
+  .card h2{font-size:28px;margin-bottom:18px}
+  .names{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .nameRow{gap:10px;padding:8px 12px 8px 8px;border-radius:18px}
+  .nameRow .dot{width:40px;height:40px;font-size:18px}
+  .nameRow input{font-size:21px;min-height:48px}
+  .del{width:40px;height:40px;min-height:40px;font-size:20px}
+  .addBtn{font-size:20px;padding:14px;margin-top:14px}
+  .label{font-size:20px;margin:24px 0 12px}
+  .seg{gap:14px}
+  .seg button{font-size:21px;padding:18px 8px;border-radius:20px}
+  .seg button small{font-size:15px}
+  .big{font-size:30px;padding:20px;border-radius:24px}
+  .how{gap:14px;margin-top:20px}
+  .how div{font-size:18px;padding:18px 10px;border-radius:22px}
+  .how .ic{font-size:38px}
+
+  .topbar{margin-bottom:16px;min-height:56px}
+  .pill{font-size:17px;padding:10px 20px}
+  .exit{font-size:18px;padding:12px 24px}
+  .avatar{width:168px;height:168px;font-size:76px;margin-top:8px}
+  .passName{font-size:72px}
+  #revealName{font-size:46px}
+  .sub{font-size:24px}
+  .secretBox{min-height:clamp(240px,36dvh,360px);border-radius:32px;margin:24px 0}
+  .secretBox .cat{font-size:20px}
+  .secretBox .word{font-size:80px}
+  .secretBox .hint{font-size:21px}
+  .ghost{font-size:24px;padding:18px 10px;border-radius:22px}
+
+  body.drawing .wrap,.wrap:has(#s-draw.on){
+    max-width:min(97vw,1240px);
+    padding-top:16px;padding-bottom:16px;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+  }
+  .drawHead{margin-bottom:12px}
+  .timer{height:60px}
+  .timerNum{font-size:30px}
+  .canvasWrap{border-radius:28px}
+  .tools{grid-template-columns:repeat(12,minmax(0,60px));gap:10px;margin:14px 0 2px}
+  .swatch,.toolBtn{min-height:52px}
+  .toolBtn{font-size:27px}
+  .guessBtn{font-size:34px;padding:20px;margin-top:14px;border-radius:24px}
+
+  .overlay{
+    align-items:center;padding:24px;
+    padding-left:max(24px,env(safe-area-inset-left,0px));
+    padding-right:max(24px,env(safe-area-inset-right,0px));
+    padding-bottom:max(24px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .sheet{max-width:780px;max-height:calc(100dvh - 48px);padding:32px;border-radius:34px}
+  .sheet h2{font-size:36px}
+  .sheet p{font-size:21px;margin-bottom:20px}
+  .pickGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .pick{min-height:76px;font-size:22px;padding:16px;border-radius:20px}
+  .pick .dot{width:46px;height:46px}
+
+  .face{font-size:96px}
+  .bigWord{font-size:84px}
+  .points{font-size:24px;margin-bottom:22px}
+  .stand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .standRow{font-size:21px;padding:14px 18px;border-radius:18px}
+  .standRow .dot{width:44px;height:44px}
+  .standRow .sc{font-size:26px}
+  .podium{gap:20px;margin:26px 0 12px}
+  .pod{max-width:210px}
+  .pod .avatar{width:112px;height:112px;font-size:52px}
+  .pod .nm{font-size:23px}
+  .pod .sc{font-size:18px}
+  .pod .bar{font-size:42px}
+  .pod.p1 .bar{height:132px}.pod.p2 .bar{height:94px}.pod.p3 .bar{height:66px}
+}
+
+/* only very wide portrait screens get three name columns;
+   narrower than that the inputs get too short to read a name */
+@media(min-width:1000px){
+  .names{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* iPad landscape: use the width, not just the height */
+@media(min-width:900px) and (orientation:landscape) and (max-height:1100px){
+  .wrap{
+    max-width:min(96vw,1180px);
+    padding-top:18px;padding-bottom:24px;
+  }
+  #s-setup.on,#s-pass.on,#s-reveal.on,#s-result.on,#s-final.on{
+    min-height:calc(100vh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 42px);
+    min-height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 42px);
+  }
+  #s-setup.on{
+    display:grid;align-content:center;column-gap:34px;
+    grid-template-columns:minmax(300px,.78fr) minmax(500px,1.22fr);
+    grid-template-areas:"hero card" "how card";
+  }
+  .hero{grid-area:hero;align-self:end}
+  #s-setup .card{grid-area:card;align-self:center}
+  .how{grid-area:how;align-self:start;margin-top:18px}
+  .doodle{width:min(340px,32vw)}
+  h1{font-size:clamp(72px,8vw,96px)}
+  .tag{margin-bottom:0}
+  .names{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #s-pass,#s-reveal,#s-result,#s-final{max-width:920px}
+  .avatar{width:136px;height:136px;font-size:62px}
+  .passName{font-size:60px}
+  #revealName{font-size:42px}
+  .secretBox{min-height:clamp(220px,38dvh,320px)}
+  .stand{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .face{font-size:76px}
+  .bigWord{font-size:68px}
+  .pod .avatar{width:92px;height:92px;font-size:44px}
+  .pod.p1 .bar{height:104px}.pod.p2 .bar{height:74px}.pod.p3 .bar{height:52px}
+}
+
+/* short landscape windows (phone sideways, split view):
+   shrink the chrome so the controls never leave the screen */
+@media(orientation:landscape) and (max-height:560px){
+  .wrap{
+    max-width:min(96vw,980px);
+    padding-top:10px;padding-bottom:16px;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+  }
+  #s-setup.on,#s-pass.on,#s-reveal.on,#s-result.on,#s-final.on{
+    min-height:calc(100vh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 26px);
+    min-height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 26px);
+  }
+  #s-setup.on{
+    display:grid;align-content:center;column-gap:22px;
+    grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr);
+    grid-template-areas:"hero card" "how card";
+  }
+  .hero{grid-area:hero;align-self:end;padding:0}
+  #s-setup .card{grid-area:card;align-self:center;padding:16px;border-radius:22px}
+  .how{grid-area:how;align-self:start;gap:8px;margin-top:10px}
+  .how div{font-size:13px;padding:8px 4px}
+  .how .ic{font-size:22px}
+  .doodle{width:min(190px,30vw)}
+  h1{font-size:50px}
+  .tag{font-size:16px;margin:4px 0 0}
+  .card h2{font-size:19px;margin-bottom:8px}
+  .names{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .nameRow{gap:6px;padding:4px 8px 4px 4px}
+  .nameRow .dot{width:28px;height:28px;font-size:13px}
+  .nameRow input{font-size:16px;min-height:36px}
+  .del{width:32px;height:32px;min-height:32px}
+  .addBtn{font-size:15px;padding:8px;margin-top:8px;min-height:40px}
+  .label{font-size:15px;margin:12px 0 6px}
+  .seg{gap:8px}
+  .seg button{font-size:15px;padding:9px 4px}
+  .seg button small{font-size:12px}
+  .big{font-size:21px;padding:12px;margin-top:14px}
+  #s-pass,#s-reveal,#s-result,#s-final{max-width:860px}
+  .topbar{margin-bottom:6px;min-height:44px}
+  .pill{font-size:14px;padding:7px 14px}
+  .exit{font-size:15px;padding:8px 16px}
+  .avatar{width:84px;height:84px;font-size:40px;margin-top:2px}
+  .passName{font-size:42px}
+  #revealName{font-size:30px}
+  .sub{font-size:18px}
+  .secretBox{min-height:150px;padding:20px 12px;margin:12px 0}
+  .secretBox .word{font-size:48px}
+  .secretBox .hint{font-size:16px}
+  .ghost{font-size:19px;padding:13px 8px}
+  .rowBtns .big{font-size:20px;padding:13px 8px}
+  .face{font-size:54px}
+  .bigWord{font-size:50px}
+  .points{font-size:18px;margin-bottom:10px}
+  .stand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .standRow{font-size:16px;padding:8px 12px}
+  .standRow .dot{width:32px;height:32px}
+  .standRow .sc{font-size:19px}
+  .podium{margin:12px 0 6px}
+  .pod .avatar{width:64px;height:64px;font-size:30px}
+  .pod .nm{font-size:17px}
+  .pod .bar{font-size:28px}
+  .pod.p1 .bar{height:72px}.pod.p2 .bar{height:52px}.pod.p3 .bar{height:38px}
+  body.drawing .wrap,.wrap:has(#s-draw.on){
+    max-width:min(98vw,1240px);padding-top:8px;padding-bottom:8px;
+  }
+  .drawHead{margin-bottom:8px}
+  .timer{height:44px}
+  .timerNum{font-size:22px}
+  .tools{grid-template-columns:repeat(12,minmax(0,46px));gap:6px;margin:8px 0 0}
+  .swatch,.toolBtn{min-height:40px}
+  .toolBtn{font-size:21px}
+  .guessBtn{font-size:24px;padding:11px;margin-top:8px}
+  .overlay{align-items:center;padding:12px;
+    padding-bottom:max(12px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .sheet{max-width:760px;max-height:calc(100dvh - 24px);padding:18px;border-radius:24px}
+  .sheet h2{font-size:26px}
+  .sheet p{font-size:16px;margin-bottom:12px}
+  .pickGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .pick{min-height:56px;font-size:18px;padding:10px 12px}
+  .pick .dot{width:36px;height:36px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== setup ===== -->
+  <section id="s-setup" class="screen on">
+    <div class="hero">
+      <svg class="doodle" viewBox="0 0 320 130" aria-hidden="true">
+        <path d="M18 108 Q70 20 118 78 T222 66" fill="none" stroke="#0b6bcb" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 16"/>
+        <circle cx="248" cy="46" r="30" fill="#ffc531" stroke="#102a43" stroke-width="5"/>
+        <circle cx="238" cy="40" r="4" fill="#102a43"/><circle cx="258" cy="40" r="4" fill="#102a43"/>
+        <path d="M236 56 Q248 66 260 56" fill="none" stroke="#102a43" stroke-width="5" stroke-linecap="round"/>
+        <g transform="rotate(38 292 96)">
+          <rect x="282" y="58" width="20" height="52" rx="4" fill="#ff6b4a" stroke="#102a43" stroke-width="4"/>
+          <path d="M282 110 L292 128 L302 110 Z" fill="#ffe3c2" stroke="#102a43" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M288 120 L292 128 L296 120 Z" fill="#102a43"/>
+        </g>
+        <path d="M40 34 l5 12 12 2 -9 8 3 12 -11-7 -11 7 3-12 -9-8 12-2z" fill="#12a150"/>
+        <path d="M150 22 q10-14 24 0 q-12 10-24 0" fill="#ff6b4a"/>
+      </svg>
+      <h1>رسمتها<span class="q">؟</span></h1>
+      <p class="tag">واحد يرسم… والشلة تخمّن!</p>
+    </div>
+
+    <div class="card">
+      <h2>مين بيلعب؟ <span style="color:var(--muted);font-size:16px">(٣ إلى ١٢)</span></h2>
+      <div class="names" id="names"></div>
+      <button class="addBtn" id="addPlayer" type="button">＋ لاعب</button>
+
+      <div class="label">كم جولة؟</div>
+      <div class="seg" id="roundsSeg">
+        <button type="button" data-r="each" class="sel">الكل يرسم<small>جولة لكل لاعب</small></button>
+        <button type="button" data-r="5">٥<small>سريعة</small></button>
+        <button type="button" data-r="10">١٠<small>طويلة</small></button>
+      </div>
+
+      <button class="big" id="startBtn" type="button">يلا نبدأ ▶</button>
+    </div>
+
+    <div class="how">
+      <div><span class="ic">📱</span>مرّر الجهاز<br>للرسام</div>
+      <div><span class="ic">✏️</span>يرسم الكلمة<br>في ٦٠ ثانية</div>
+      <div><span class="ic">🗣️</span>الباقون<br>يخمّنون بصوت عالٍ</div>
+    </div>
+  </section>
+
+  <!-- ===== pass ===== -->
+  <section id="s-pass" class="screen">
+    <div class="topbar"><span class="pill" id="passRound"></span><button class="exit" data-exit type="button">خروج ✕</button></div>
+    <div class="center">
+      <div class="avatar" id="passAvatar"></div>
+      <p class="sub">📱 مرّر الجهاز إلى</p>
+      <div class="passName" id="passName"></div>
+      <p class="sub">هو الرسام هالجولة ✏️</p>
+      <button class="big blue" id="imDrawer" type="button">أنا الرسام، جاهز!</button>
+      <div id="passScores" class="stand" style="margin-top:22px;text-align:right"></div>
+    </div>
+  </section>
+
+  <!-- ===== reveal ===== -->
+  <section id="s-reveal" class="screen">
+    <div class="topbar"><span class="pill" id="revealRound"></span><button class="exit" data-exit type="button">خروج ✕</button></div>
+    <div class="center">
+      <div class="passName" id="revealName"></div>
+      <p class="sub">🤫 لا أحد يشوف غيرك!</p>
+      <div class="secretBox" id="secretBox" role="button" aria-label="اضغط مطولًا لإظهار الكلمة">
+        <div class="cat" id="secretCat" hidden></div>
+        <div class="word" id="secretWord">؟؟؟</div>
+        <div class="hint" id="secretHint">👆 اضغط مطوّلًا عشان تشوف الكلمة</div>
+      </div>
+      <div class="rowBtns">
+        <button class="ghost" id="swapBtn" type="button">🔀 بدّل الكلمة</button>
+        <button class="big coral" id="drawBtn" type="button">ارسم! ✏️</button>
+      </div>
+      <p class="sub" style="margin-top:14px;font-size:16px">التبديل مرة وحدة بس</p>
+    </div>
+  </section>
+
+  <!-- ===== draw ===== -->
+  <section id="s-draw" class="screen">
+    <div class="drawHead">
+      <div class="timer" id="timer"><div class="timerFill" id="timerFill"></div><div class="timerNum" id="timerNum">٦٠</div></div>
+      <button class="exit" data-exit type="button">خروج ✕</button>
+    </div>
+    <div class="canvasWrap"><canvas id="cv"></canvas></div>
+    <div class="tools" id="tools"></div>
+    <button class="guessBtn" id="guessedBtn" type="button">🎉 خمّنها!</button>
+  </section>
+
+  <!-- ===== round result ===== -->
+  <section id="s-result" class="screen">
+    <div class="topbar"><span class="pill" id="resultRound"></span><button class="exit" data-exit type="button">خروج ✕</button></div>
+    <div class="face" id="resultFace">🎉</div>
+    <p class="sub center" id="resultLead">الكلمة كانت</p>
+    <div class="bigWord" id="resultWord"></div>
+    <div class="points" id="resultPoints"></div>
+    <div class="stand" id="resultScores"></div>
+    <button class="big blue" id="nextBtn" type="button">الجولة اللي بعدها ▶</button>
+  </section>
+
+  <!-- ===== final ===== -->
+  <section id="s-final" class="screen">
+    <div class="center">
+      <div class="face">🏆</div>
+      <div class="passName" id="winnerName"></div>
+      <p class="sub">فنان الكشتة الأول!</p>
+    </div>
+    <div class="podium" id="podium"></div>
+    <div class="stand" id="finalScores"></div>
+    <button class="big" id="againBtn" type="button">🔁 العب من جديد</button>
+    <button class="ghost" id="newPlayersBtn" type="button" style="width:100%;margin-top:12px">غيّر اللاعبين</button>
+  </section>
+</div>
+
+<!-- who guessed -->
+<div class="overlay" id="pickOverlay">
+  <div class="sheet">
+    <h2>🎉 مين خمّنها؟</h2>
+    <p>اللي خمّن +٢ &nbsp;•&nbsp; الرسام +١</p>
+    <div class="pickGrid" id="pickGrid"></div>
+    <button class="ghost" id="pickCancel" type="button" style="width:100%;margin-top:14px">لا، كمّل رسم ↩</button>
+  </div>
+</div>
+
+<!-- exit confirm -->
+<div class="overlay" id="exitOverlay">
+  <div class="sheet center">
+    <div class="face" style="font-size:56px">🚪</div>
+    <h2>ننهي اللعبة؟</h2>
+    <p>النقاط بتروح…</p>
+    <div class="rowBtns">
+      <button class="ghost" id="exitNo" type="button">لا، كمّل</button>
+      <button class="big coral" id="exitYes" type="button" style="margin-top:0">إيه، خروج</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var COLORS=["#0b6bcb","#ff6b4a","#12a150","#ffc531","#8b5cf6","#ec4899","#0ea5b7","#f97316","#65a30d","#db2777","#2563eb","#b45309"];
+var AR="٠١٢٣٤٥٦٧٨٩";
+function ar(n){return String(n).replace(/\d/g,function(d){return AR[d]})}
+
+/* word, category */
+var WORDS=[
+["خيمة","🏕️ كشتة"],["نار","🏕️ كشتة"],["حطب","🏕️ كشتة"],["كرسي","🏕️ كشتة"],["بطانية","🏕️ كشتة"],
+["فانوس","🏕️ كشتة"],["إبريق شاي","🏕️ كشتة"],["دلة قهوة","🏕️ كشتة"],["فنجال","🏕️ كشتة"],["تمر","🏕️ كشتة"],
+["شواء","🏕️ كشتة"],["فحم","🏕️ كشتة"],["حبل","🏕️ كشتة"],["مصباح يدوي","🏕️ كشتة"],["نظارة شمسية","🏕️ كشتة"],
+["نخلة","🌴 مزرعة"],["بئر","🌴 مزرعة"],["جمل","🌴 مزرعة"],["حصان","🌴 مزرعة"],["خروف","🌴 مزرعة"],
+["ماعز","🌴 مزرعة"],["دجاجة","🌴 مزرعة"],["بيضة","🌴 مزرعة"],["بقرة","🌴 مزرعة"],["بطيخ","🌴 مزرعة"],
+["برتقال","🌴 مزرعة"],["عنب","🌴 مزرعة"],["ليمون","🌴 مزرعة"],["جزر","🌴 مزرعة"],["طماطم","🌴 مزرعة"],
+["مزرعة","🌴 مزرعة"],["سياج","🌴 مزرعة"],["جرار","🌴 مزرعة"],["رمان","🌴 مزرعة"],["تين","🌴 مزرعة"],
+["كبسة","🍽️ أكل"],["برجر","🍽️ أكل"],["بيتزا","🍽️ أكل"],["شاورما","🍽️ أكل"],["كنافة","🍽️ أكل"],
+["آيسكريم","🍽️ أكل"],["كيكة","🍽️ أكل"],["سمبوسة","🍽️ أكل"],["فطيرة","🍽️ أكل"],["عسل","🍽️ أكل"],
+["جبن","🍽️ أكل"],["خبز","🍽️ أكل"],["قهوة","🍽️ أكل"],["شاي","🍽️ أكل"],["عصير","🍽️ أكل"],
+["سمكة","🐾 حيوان"],["قطة","🐾 حيوان"],["كلب","🐾 حيوان"],["أسد","🐾 حيوان"],["فيل","🐾 حيوان"],
+["زرافة","🐾 حيوان"],["قرد","🐾 حيوان"],["أرنب","🐾 حيوان"],["سلحفاة","🐾 حيوان"],["نحلة","🐾 حيوان"],
+["فراشة","🐾 حيوان"],["طائر","🐾 حيوان"],["بومة","🐾 حيوان"],["ثعلب","🐾 حيوان"],["ذئب","🐾 حيوان"],
+["سيارة","🚗 أشياء"],["دراجة","🚗 أشياء"],["طائرة","🚗 أشياء"],["سفينة","🚗 أشياء"],["قطار","🚗 أشياء"],
+["جوال","🚗 أشياء"],["تلفزيون","🚗 أشياء"],["ساعة","🚗 أشياء"],["مفتاح","🚗 أشياء"],["باب","🚗 أشياء"],
+["بيت","🚗 أشياء"],["جسر","🚗 أشياء"],["برج","🚗 أشياء"],["كتاب","🚗 أشياء"],["قلم","🚗 أشياء"],
+["مقص","🚗 أشياء"],["مظلة","🚗 أشياء"],["حقيبة","🚗 أشياء"],["حذاء","🚗 أشياء"],["قبعة","🚗 أشياء"],
+["كرة قدم","⚽ لعب"],["كرة سلة","⚽ لعب"],["مضرب","⚽ لعب"],["طائرة ورقية","⚽ لعب"],["بالون","⚽ لعب"],
+["دراجة نارية","⚽ لعب"],["قارب","⚽ لعب"],["صاروخ","⚽ لعب"],["روبوت","⚽ لعب"],["غيتار","⚽ لعب"],
+["شمس","🌤️ طبيعة"],["قمر","🌤️ طبيعة"],["نجمة","🌤️ طبيعة"],["سحابة","🌤️ طبيعة"],["مطر","🌤️ طبيعة"],
+["ثلج","🌤️ طبيعة"],["جبل","🌤️ طبيعة"],["بحر","🌤️ طبيعة"],["نهر","🌤️ طبيعة"],["شجرة","🌤️ طبيعة"],
+["وردة","🌤️ طبيعة"],["رمال","🌤️ طبيعة"],["بركان","🌤️ طبيعة"],["قوس قزح","🌤️ طبيعة"],["صحراء","🌤️ طبيعة"],
+["طبيب","🧑 ناس"],["طباخ","🧑 ناس"],["راعي غنم","🧑 ناس"],["صياد","🧑 ناس"],["شرطي","🧑 ناس"],
+["لاعب كرة","🧑 ناس"],["رجل ثلج","🧑 ناس"],["قرصان","🧑 ناس"],["رائد فضاء","🧑 ناس"],["مهرج","🧑 ناس"]
+];
+
+var players=[], scores=[], roundsTotal=0, round=0, drawer=0, deck=[], word=null, swapped=false;
+var roundsMode="each";
+
+/* ---------- setup ---------- */
+function nameInputs(){return Array.prototype.slice.call(document.querySelectorAll("#names input"))}
+function addNameRow(val){
+  var box=$("names"), i=box.children.length;
+  var row=document.createElement("div"); row.className="nameRow";
+  var dot=document.createElement("span"); dot.className="dot"; dot.style.background=COLORS[i%COLORS.length]; dot.textContent=ar(i+1);
+  var inp=document.createElement("input"); inp.type="text"; inp.maxLength=16; inp.placeholder="الاسم"; inp.value=val||"";
+  inp.setAttribute("aria-label","اسم اللاعب "+(i+1));
+  var del=document.createElement("button"); del.type="button"; del.className="del"; del.textContent="✕"; del.setAttribute("aria-label","حذف اللاعب");
+  del.onclick=function(){ if($("names").children.length>3){row.remove();renumber();} };
+  row.appendChild(dot); row.appendChild(inp); row.appendChild(del); box.appendChild(row);
+  renumber();
+}
+function renumber(){
+  Array.prototype.forEach.call($("names").children,function(row,i){
+    var dot=row.querySelector(".dot"); dot.textContent=ar(i+1); dot.style.background=COLORS[i%COLORS.length];
+    row.querySelector(".del").style.visibility=$("names").children.length>3?"visible":"hidden";
+  });
+  $("addPlayer").style.display=$("names").children.length>=12?"none":"block";
+}
+$("addPlayer").onclick=function(){ if($("names").children.length<12) addNameRow(""); };
+["","","",""].forEach(function(v){addNameRow(v)});
+$("roundsSeg").addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b)return;
+  Array.prototype.forEach.call(this.children,function(x){x.classList.remove("sel")});
+  b.classList.add("sel"); roundsMode=b.dataset.r;
+});
+
+/* ---------- flow ---------- */
+function show(id){
+  Array.prototype.forEach.call(document.querySelectorAll(".screen"),function(s){s.classList.remove("on")});
+  $(id).classList.add("on");
+  document.body.classList.toggle("drawing",id==="s-draw");
+  window.scrollTo(0,0);
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function startGame(){
+  players=nameInputs().map(function(inp,i){return inp.value.trim()||("لاعب "+ar(i+1))});
+  scores=players.map(function(){return 0});
+  roundsTotal = roundsMode==="each" ? players.length : parseInt(roundsMode,10);
+  deck=shuffle(WORDS.slice()); round=0;
+  nextRound();
+}
+$("startBtn").onclick=startGame;
+$("againBtn").onclick=function(){ scores=players.map(function(){return 0}); deck=shuffle(WORDS.slice()); round=0; nextRound(); };
+$("newPlayersBtn").onclick=function(){ show("s-setup"); };
+
+function roundLabel(){return "الجولة "+ar(round+1)+" من "+ar(roundsTotal)}
+function nextRound(){
+  if(round>=roundsTotal){ showFinal(); return; }
+  drawer=round%players.length;
+  word=deck.pop(); swapped=false;
+  $("passRound").textContent=roundLabel();
+  $("passName").textContent=players[drawer];
+  var av=$("passAvatar"); av.textContent=players[drawer].trim().charAt(0)||"؟"; av.style.background=COLORS[drawer%COLORS.length];
+  renderStand($("passScores"),false);
+  show("s-pass");
+}
+$("imDrawer").onclick=function(){
+  $("revealRound").textContent=roundLabel();
+  $("revealName").textContent=players[drawer]+" ✏️";
+  $("swapBtn").disabled=false;
+  hideSecret(); show("s-reveal");
+};
+
+/* ---------- secret reveal (hold) ---------- */
+var box=$("secretBox");
+function showSecret(){
+  box.classList.add("shown");
+  $("secretWord").textContent=word[0];
+  $("secretCat").hidden=false; $("secretCat").textContent=word[1];
+  $("secretHint").textContent="احفظها… وارسمها بدون كلام! 🤐";
+}
+function hideSecret(){
+  box.classList.remove("shown");
+  $("secretWord").textContent="؟؟؟";
+  $("secretCat").hidden=true;
+  $("secretHint").textContent="👆 اضغط مطوّلًا عشان تشوف الكلمة";
+}
+box.addEventListener("pointerdown",function(e){e.preventDefault();showSecret()});
+["pointerup","pointerleave","pointercancel"].forEach(function(ev){box.addEventListener(ev,hideSecret)});
+box.addEventListener("contextmenu",function(e){e.preventDefault()});
+$("swapBtn").onclick=function(){
+  if(swapped)return; swapped=true;
+  deck.unshift(word); word=deck.pop();
+  $("swapBtn").disabled=true; hideSecret();
+};
+$("drawBtn").onclick=startDraw;
+
+/* ---------- drawing ---------- */
+var cv=$("cv"), ctx=cv.getContext("2d");
+var strokes=[], cur=null, penColor="#102a43", penSize=6, erasing=false;
+var PEN_COLORS=["#102a43","#0b6bcb","#ff6b4a","#12a150","#ffc531","#8b5cf6"];
+(function buildTools(){
+  var t=$("tools");
+  PEN_COLORS.forEach(function(c,i){
+    var b=document.createElement("button"); b.type="button"; b.className="swatch"+(i===0?" sel":"");
+    b.style.background=c; b.setAttribute("aria-label","لون");
+    b.onclick=function(){ penColor=c; erasing=false; markTools(); };
+    b.dataset.color=c; t.appendChild(b);
+  });
+  [4,8,14].forEach(function(s,i){
+    var b=document.createElement("button"); b.type="button"; b.className="toolBtn sizeBtn"+(i===1?" sel":"");
+    b.setAttribute("aria-label","سماكة القلم");
+    var d=document.createElement("span"); d.className="sz"; d.style.width=s+"px"; d.style.height=s+"px";
+    b.appendChild(d); b.dataset.size=s;
+    b.onclick=function(){ penSize=s; erasing=false; markTools(); };
+    t.appendChild(b);
+  });
+  var er=document.createElement("button"); er.type="button"; er.className="toolBtn"; er.id="eraserBtn";
+  er.textContent="🧽"; er.setAttribute("aria-label","ممحاة");
+  er.onclick=function(){ erasing=!erasing; markTools(); }; t.appendChild(er);
+  var un=document.createElement("button"); un.type="button"; un.className="toolBtn"; un.textContent="↩️";
+  un.setAttribute("aria-label","تراجع");
+  un.onclick=function(){ strokes.pop(); redraw(); }; t.appendChild(un);
+  var cl=document.createElement("button"); cl.type="button"; cl.className="toolBtn"; cl.textContent="🗑️";
+  cl.setAttribute("aria-label","مسح الكل");
+  cl.onclick=function(){ strokes=[]; redraw(); }; t.appendChild(cl);
+  penSize=8;
+})();
+function markTools(){
+  Array.prototype.forEach.call(document.querySelectorAll(".swatch"),function(b){
+    b.classList.toggle("sel",!erasing&&b.dataset.color===penColor);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".sizeBtn"),function(b){
+    b.classList.toggle("sel",parseInt(b.dataset.size,10)===penSize);
+  });
+  $("eraserBtn").classList.toggle("sel",erasing);
+}
+function sizeCanvas(){
+  var r=cv.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0); redraw();
+}
+function redraw(){
+  var r=cv.getBoundingClientRect();
+  ctx.clearRect(0,0,r.width,r.height);
+  ctx.lineCap="round"; ctx.lineJoin="round";
+  strokes.forEach(function(s){
+    ctx.strokeStyle=s.color; ctx.lineWidth=s.size;
+    ctx.beginPath();
+    s.pts.forEach(function(p,i){
+      var x=p[0]*r.width, y=p[1]*r.height;
+      if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    if(s.pts.length===1)ctx.lineTo(s.pts[0][0]*r.width+0.1,s.pts[0][1]*r.height+0.1);
+    ctx.stroke();
+  });
+}
+function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+cv.addEventListener("pointerdown",function(e){
+  e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  cur={color:erasing?"#ffffff":penColor,size:erasing?penSize*3:penSize,pts:[pos(e)]};
+  strokes.push(cur); redraw();
+});
+cv.addEventListener("pointermove",function(e){
+  if(!cur)return; e.preventDefault();
+  var p=pos(e), last=cur.pts[cur.pts.length-1];
+  cur.pts.push(p);
+  var r=cv.getBoundingClientRect();
+  ctx.strokeStyle=cur.color; ctx.lineWidth=cur.size; ctx.lineCap="round"; ctx.lineJoin="round";
+  ctx.beginPath(); ctx.moveTo(last[0]*r.width,last[1]*r.height); ctx.lineTo(p[0]*r.width,p[1]*r.height); ctx.stroke();
+});
+["pointerup","pointercancel"].forEach(function(ev){cv.addEventListener(ev,function(){cur=null})});
+window.addEventListener("resize",function(){ if($("s-draw").classList.contains("on")) sizeCanvas(); });
+window.addEventListener("orientationchange",function(){
+  setTimeout(function(){ if($("s-draw").classList.contains("on")) sizeCanvas(); },80);
+});
+/* rotation, iPad split view and browser-chrome show/hide all resize the
+   canvas box; strokes are stored as fractions, so redraw keeps the drawing */
+if(window.ResizeObserver){
+  new ResizeObserver(function(){
+    if($("s-draw").classList.contains("on")) sizeCanvas();
+  }).observe(document.querySelector(".canvasWrap"));
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",function(){
+    if($("s-draw").classList.contains("on")) sizeCanvas();
+  });
+}
+
+/* ---------- timer ---------- */
+var timeLeft=60, timerId=null, audioCtx=null;
+function beep(freq,dur){
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.frequency.value=freq; o.type="sine";
+    g.gain.setValueAtTime(.18,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function paintTimer(){
+  $("timerNum").textContent=ar(Math.max(0,timeLeft));
+  $("timerFill").style.transform="scaleX("+(Math.max(0,timeLeft)/60)+")";
+  $("timer").classList.toggle("low",timeLeft<=10);
+}
+function startDraw(){
+  strokes=[]; cur=null; erasing=false; penColor="#102a43"; penSize=8; markTools();
+  show("s-draw"); sizeCanvas();
+  timeLeft=60; paintTimer();
+  clearInterval(timerId);
+  timerId=setInterval(function(){
+    timeLeft--; paintTimer();
+    if(timeLeft<=5&&timeLeft>0) beep(880,.12);
+    if(timeLeft<=0){ stopTimer(); beep(220,.5); if(navigator.vibrate)navigator.vibrate(300); roundResult(-1); }
+  },1000);
+}
+function stopTimer(){ clearInterval(timerId); timerId=null; }
+function resumeTimer(){
+  if(timerId)return;
+  timerId=setInterval(function(){
+    timeLeft--; paintTimer();
+    if(timeLeft<=5&&timeLeft>0) beep(880,.12);
+    if(timeLeft<=0){ stopTimer(); beep(220,.5); if(navigator.vibrate)navigator.vibrate(300); roundResult(-1); }
+  },1000);
+}
+
+/* ---------- guessed ---------- */
+$("guessedBtn").onclick=function(){
+  stopTimer();
+  var grid=$("pickGrid"); grid.innerHTML="";
+  players.forEach(function(name,i){
+    if(i===drawer)return;
+    var b=document.createElement("button"); b.type="button"; b.className="pick";
+    var d=document.createElement("span"); d.className="dot"; d.style.background=COLORS[i%COLORS.length];
+    d.textContent=name.trim().charAt(0)||"؟";
+    var s=document.createElement("span"); s.textContent=name;
+    b.appendChild(d); b.appendChild(s);
+    b.onclick=function(){ $("pickOverlay").classList.remove("on"); roundResult(i); };
+    grid.appendChild(b);
+  });
+  $("pickOverlay").classList.add("on");
+};
+$("pickCancel").onclick=function(){ $("pickOverlay").classList.remove("on"); resumeTimer(); };
+
+function roundResult(guesser){
+  stopTimer(); $("pickOverlay").classList.remove("on");
+  $("resultRound").textContent=roundLabel();
+  $("resultWord").textContent=word[0];
+  if(guesser>=0){
+    scores[guesser]+=2; scores[drawer]+=1;
+    $("resultFace").textContent="🎉";
+    $("resultLead").textContent="خمّنها "+players[guesser]+"! الكلمة كانت";
+    var rp=$("resultPoints"); rp.textContent="";
+    rp.appendChild(document.createTextNode(players[guesser]+" "));
+    var b1=document.createElement("b"); b1.textContent="+٢"; rp.appendChild(b1);
+    rp.appendChild(document.createTextNode("  •  "+players[drawer]+" "));
+    var b2=document.createElement("b"); b2.textContent="+١"; rp.appendChild(b2);
+    beep(660,.15); setTimeout(function(){beep(990,.25)},160);
+    confetti(50);
+  }else{
+    $("resultFace").textContent="⏰";
+    $("resultLead").textContent="خلص الوقت! الكلمة كانت";
+    $("resultPoints").textContent="لا نقاط هالجولة 😅";
+  }
+  renderStand($("resultScores"),true);
+  $("nextBtn").textContent = (round+1>=roundsTotal) ? "النتيجة النهائية 🏆" : "الجولة اللي بعدها ▶";
+  show("s-result");
+}
+$("nextBtn").onclick=function(){ round++; nextRound(); };
+
+/* ---------- standings / final ---------- */
+function sortedIdx(){return players.map(function(_,i){return i}).sort(function(a,b){return scores[b]-scores[a]})}
+function renderStand(el,highlightFirst){
+  el.innerHTML="";
+  sortedIdx().forEach(function(i,rank){
+    var row=document.createElement("div");
+    row.className="standRow"+(highlightFirst&&rank===0&&scores[i]>0?" first":"");
+    var medal=scores[i]>0?(["🥇","🥈","🥉"][rank]||""):"";
+    row.innerHTML="";
+    var d=document.createElement("span"); d.className="dot"; d.style.background=COLORS[i%COLORS.length];
+    d.textContent=players[i].trim().charAt(0)||"؟";
+    var nm=document.createElement("span"); nm.className="nm"; nm.textContent=(medal?medal+" ":"")+players[i];
+    var sc=document.createElement("span"); sc.className="sc"; sc.textContent=ar(scores[i]);
+    row.appendChild(d); row.appendChild(nm); row.appendChild(sc); el.appendChild(row);
+  });
+}
+function showFinal(){
+  var order=sortedIdx(), top=order[0];
+  var tied=order.filter(function(i){return scores[i]===scores[top]});
+  $("winnerName").textContent=tied.map(function(i){return players[i]}).join(" و ");
+  var pod=$("podium"); pod.innerHTML="";
+  var places=[order[1],order[0],order[2]], cls=["p2","p1","p3"], medal=["🥈","🥇","🥉"];
+  places.forEach(function(i,k){
+    if(i===undefined)return;
+    var d=document.createElement("div"); d.className="pod "+cls[k];
+    var av=document.createElement("div"); av.className="avatar"; av.style.background=COLORS[i%COLORS.length];
+    av.textContent=players[i].trim().charAt(0)||"؟";
+    var nm=document.createElement("div"); nm.className="nm"; nm.textContent=players[i];
+    var sc=document.createElement("div"); sc.className="sc"; sc.textContent=ar(scores[i])+" نقطة";
+    var bar=document.createElement("div"); bar.className="bar"; bar.textContent=medal[k];
+    d.appendChild(av); d.appendChild(nm); d.appendChild(sc); d.appendChild(bar); pod.appendChild(d);
+  });
+  renderStand($("finalScores"),true);
+  show("s-final"); confetti(90);
+  beep(660,.15); setTimeout(function(){beep(880,.15)},170); setTimeout(function(){beep(1180,.3)},340);
+}
+function confetti(n){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var wrap=document.createElement("div"); wrap.className="confetti";
+  for(var i=0;i<n;i++){
+    var p=document.createElement("i");
+    p.style.left=Math.random()*100+"%";
+    p.style.background=COLORS[i%COLORS.length];
+    p.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    p.style.animationDelay=(Math.random()*.5)+"s";
+    wrap.appendChild(p);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(function(){wrap.remove()},4200);
+}
+
+/* ---------- exit ---------- */
+Array.prototype.forEach.call(document.querySelectorAll("[data-exit]"),function(b){
+  b.onclick=function(){ $("exitOverlay").classList.add("on"); };
+});
+$("exitNo").onclick=function(){ $("exitOverlay").classList.remove("on"); };
+$("exitYes").onclick=function(){
+  $("exitOverlay").classList.remove("on");
+  $("pickOverlay").classList.remove("on");
+  stopTimer(); show("s-setup");
+};
+</script>
+</body>
+</html>
