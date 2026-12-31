@@ -789,6 +789,9 @@ $("roundsSeg").addEventListener("click",function(e){
 
 /* ---------- flow ---------- */
 function show(id){
+  /* any stage change dismisses the exit sheet so it can never
+     linger over the result / next screen */
+  closeExitOverlay();
   Array.prototype.forEach.call(document.querySelectorAll(".screen"),function(s){s.classList.remove("on")});
   $(id).classList.add("on");
   document.body.classList.toggle("drawing",id==="s-draw");
@@ -941,7 +944,7 @@ if(window.visualViewport){
 }
 
 /* ---------- timer ---------- */
-var timeLeft=60, timerId=null;
+var timeLeft=60, timerId=null, timerPausedByExit=false;
 function paintTimer(){
   $("timerNum").textContent=ar(Math.max(0,timeLeft));
   $("timerFill").style.transform="scaleX("+(Math.max(0,timeLeft)/60)+")";
@@ -963,12 +966,33 @@ function timerTick(){
 function stopTimer(){ clearInterval(timerId); timerId=null; }
 function resumeTimer(){
   if(timerId)return;
+  /* only ever resume on the draw screen, with time left and no
+     sheet (exit / who-guessed) covering it */
+  if(timeLeft<=0)return;
+  if(!$("s-draw").classList.contains("on"))return;
+  if($("exitOverlay").classList.contains("on"))return;
+  if($("pickOverlay").classList.contains("on"))return;
   timerId=setInterval(timerTick,1000);
+}
+/* opening the exit sheet during drawing really pauses the clock:
+   the interval is cleared and timeLeft is left untouched, so
+   cancelling resumes from exactly the same remaining time.
+   If the timer was already stopped (e.g. who-guessed sheet open,
+   or a non-draw screen) nothing is marked for resume. */
+function pauseTimerForExit(){
+  if(timerPausedByExit)return;
+  timerPausedByExit=!!timerId;
+  if(timerPausedByExit)stopTimer();
+}
+function closeExitOverlay(){
+  $("exitOverlay").classList.remove("on");
+  timerPausedByExit=false;
 }
 
 /* ---------- guessed ---------- */
 $("guessedBtn").onclick=function(){
   sfx.confirm();
+  closeExitOverlay();
   stopTimer();
   var grid=$("pickGrid"); grid.innerHTML="";
   players.forEach(function(name,i){
@@ -986,7 +1010,7 @@ $("guessedBtn").onclick=function(){
 $("pickCancel").onclick=function(){ $("pickOverlay").classList.remove("on"); resumeTimer(); };
 
 function roundResult(guesser){
-  stopTimer(); $("pickOverlay").classList.remove("on");
+  stopTimer(); closeExitOverlay(); $("pickOverlay").classList.remove("on");
   $("resultRound").textContent=roundLabel();
   $("resultWord").textContent=word[0];
   if(guesser>=0){
@@ -1065,11 +1089,21 @@ function confetti(n){
 
 /* ---------- exit ---------- */
 Array.prototype.forEach.call(document.querySelectorAll("[data-exit]"),function(b){
-  b.onclick=function(){ $("exitOverlay").classList.add("on"); };
+  b.onclick=function(){
+    if($("exitOverlay").classList.contains("on"))return;
+    pauseTimerForExit();
+    $("exitOverlay").classList.add("on");
+  };
 });
-$("exitNo").onclick=function(){ $("exitOverlay").classList.remove("on"); };
+$("exitNo").onclick=function(){
+  closeExitOverlay();
+  /* resumeTimer itself refuses unless we are back on the draw
+     screen with time left and no other sheet open, so cancelling
+     exit elsewhere never starts the clock */
+  resumeTimer();
+};
 $("exitYes").onclick=function(){
-  $("exitOverlay").classList.remove("on");
+  closeExitOverlay();
   $("pickOverlay").classList.remove("on");
   stopTimer(); show("s-setup");
 };
