@@ -41,6 +41,12 @@ button:active{transform:translateY(2px)}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;min-height:48px}
 .pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px;box-shadow:0 3px 0 rgba(16,42,67,.08)}
 .exit{background:var(--red);color:#fff;font-weight:900;font-size:16px;border-radius:999px;padding:10px 20px;box-shadow:0 4px 0 #a61e1e}
+.homeLink{display:inline-flex;align-items:center;text-decoration:none;background:var(--card);color:var(--blue);border:2px solid var(--line);font-weight:900;font-size:15px;border-radius:999px;padding:9px 16px;box-shadow:0 3px 0 rgba(16,42,67,.08);white-space:nowrap}
+.homeLink:active{transform:translateY(2px)}
+.topbar .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.homeBar{display:flex;justify-content:flex-start;margin-bottom:6px}
+.drawHead .homeLink{flex:0 0 auto}
+@media(max-width:560px){.homeLink{font-size:13px;padding:8px 11px}.drawHead{gap:6px}}
 
 /* hero */
 .hero{text-align:center;padding:6px 0 2px}
@@ -468,6 +474,7 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
 
   <!-- ===== setup ===== -->
   <section id="s-setup" class="screen on">
+    <div class="homeBar"><a class="homeLink" href="https://abdul-maz.github.io/kashta-games/" aria-label="العودة لصفحة ألعاب الكشتة">🏠 ألعاب الكشتة</a></div>
     <div class="hero">
       <svg class="doodle" viewBox="0 0 320 130" aria-hidden="true">
         <path d="M18 108 Q70 20 118 78 T222 66" fill="none" stroke="#0b6bcb" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 16"/>
@@ -510,7 +517,7 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
 
   <!-- ===== pass ===== -->
   <section id="s-pass" class="screen">
-    <div class="topbar"><span class="pill" id="passRound"></span><button class="exit" data-exit type="button">خروج ✕</button></div>
+    <div class="topbar"><span class="pill" id="passRound"></span><span class="actions"><a class="homeLink" href="https://abdul-maz.github.io/kashta-games/" aria-label="العودة لصفحة ألعاب الكشتة">🏠 ألعاب الكشتة</a><button class="exit" data-exit type="button">خروج ✕</button></span></div>
     <div class="center">
       <div class="avatar" id="passAvatar"></div>
       <p class="sub">📱 مرّر الجهاز إلى</p>
@@ -523,7 +530,7 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
 
   <!-- ===== reveal ===== -->
   <section id="s-reveal" class="screen">
-    <div class="topbar"><span class="pill" id="revealRound"></span><button class="exit" data-exit type="button">خروج ✕</button></div>
+    <div class="topbar"><span class="pill" id="revealRound"></span><span class="actions"><a class="homeLink" href="https://abdul-maz.github.io/kashta-games/" aria-label="العودة لصفحة ألعاب الكشتة">🏠 ألعاب الكشتة</a><button class="exit" data-exit type="button">خروج ✕</button></span></div>
     <div class="center">
       <div class="passName" id="revealName"></div>
       <p class="sub">🤫 لا أحد يشوف غيرك!</p>
@@ -544,6 +551,7 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
   <section id="s-draw" class="screen">
     <div class="drawHead">
       <div class="timer" id="timer"><div class="timerFill" id="timerFill"></div><div class="timerNum" id="timerNum">٦٠</div></div>
+      <a class="homeLink" href="https://abdul-maz.github.io/kashta-games/" aria-label="العودة لصفحة ألعاب الكشتة">🏠 ألعاب الكشتة</a>
       <button class="exit" data-exit type="button">خروج ✕</button>
     </div>
     <div class="canvasWrap"><canvas id="cv"></canvas></div>
@@ -553,7 +561,7 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
 
   <!-- ===== round result ===== -->
   <section id="s-result" class="screen">
-    <div class="topbar"><span class="pill" id="resultRound"></span><button class="exit" data-exit type="button">خروج ✕</button></div>
+    <div class="topbar"><span class="pill" id="resultRound"></span><span class="actions"><a class="homeLink" href="https://abdul-maz.github.io/kashta-games/" aria-label="العودة لصفحة ألعاب الكشتة">🏠 ألعاب الكشتة</a><button class="exit" data-exit type="button">خروج ✕</button></span></div>
     <div class="face" id="resultFace">🎉</div>
     <p class="sub center" id="resultLead">الكلمة كانت</p>
     <div class="bigWord" id="resultWord"></div>
@@ -564,6 +572,7 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
 
   <!-- ===== final ===== -->
   <section id="s-final" class="screen">
+    <div class="homeBar"><a class="homeLink" href="https://abdul-maz.github.io/kashta-games/" aria-label="العودة لصفحة ألعاب الكشتة">🏠 ألعاب الكشتة</a></div>
     <div class="center">
       <div class="face">🏆</div>
       <div class="passName" id="winnerName"></div>
