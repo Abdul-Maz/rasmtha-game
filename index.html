@@ -45,6 +45,8 @@ button:active{transform:translateY(2px)}
 .homeLink:active{transform:translateY(2px)}
 .topbar .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .homeBar{display:flex;justify-content:flex-start;margin-bottom:6px}
+.soundBtn{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));inset-inline-end:14px;z-index:40;background:var(--card);color:var(--blue);border:2px solid var(--yellow);font-weight:900;font-size:15px;border-radius:999px;padding:10px 16px;box-shadow:0 4px 0 rgba(16,42,67,.18);cursor:pointer;font-family:inherit;min-height:48px}
+body.drawing .soundBtn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .drawHead .homeLink{flex:0 0 auto}
 @media(max-width:560px){.homeLink{font-size:13px;padding:8px 11px}.drawHead{gap:6px}}
 
@@ -472,6 +474,7 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
 </head>
 <body>
 <div class="wrap">
+  <button type="button" class="soundBtn" id="soundBtn" aria-label="تشغيل أو كتم الصوت" aria-pressed="false">🔊 الصوت</button>
 
   <!-- ===== setup ===== -->
   <section id="s-setup" class="screen on">
@@ -604,6 +607,121 @@ var COLORS=["#0b6bcb","#ff6b4a","#12a150","#ffc531","#8b5cf6","#ec4899","#0ea5b7
 var AR="٠١٢٣٤٥٦٧٨٩";
 function ar(n){return String(n).replace(/\d/g,function(d){return AR[d]})}
 
+
+/* الصوت — محرك WebAudio مولّد بالكامل، بدون ملفات خارجية (نفس محرك بينا غريب) */
+let soundOn = true;
+let audioCtx = null, audioUnlocked = false, noiseBuf = null;
+function unlockAudio(){
+  if(audioUnlocked) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    audioUnlocked = true;
+  }catch(e){}
+}
+if(typeof document !== "undefined"){
+  document.addEventListener("pointerdown", unlockAudio, {passive:true});
+  document.addEventListener("keydown", unlockAudio);
+}
+function audioReady(){
+  if(!soundOn || !audioUnlocked) return false;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    return true;
+  }catch(e){ return false; }
+}
+function tone(freq,dur,type,delay,vol,slideTo){
+  if(!audioReady()) return;
+  try{
+    const t0 = audioCtx.currentTime + (delay||0);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq,t0);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo), t0+(dur||.15));
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(vol||.14,t0+.015);
+    g.gain.exponentialRampToValueAtTime(.001,t0+(dur||.15));
+    o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0+(dur||.15)+.05);
+  }catch(e){}
+}
+function noiseHit(dur,filterFreq,delay,vol,filterType,slideTo){
+  if(!audioReady()) return;
+  try{
+    if(!noiseBuf){
+      noiseBuf = audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    }
+    const t0 = audioCtx.currentTime + (delay||0);
+    const src = audioCtx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = audioCtx.createBiquadFilter(); f.type = filterType || "bandpass"; f.Q.value = 1.1;
+    f.frequency.setValueAtTime(filterFreq||1200,t0);
+    if(slideTo) f.frequency.exponentialRampToValueAtTime(Math.max(60,slideTo),t0+dur);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(vol||.12,t0+.02);
+    g.gain.exponentialRampToValueAtTime(.001,t0+dur);
+    src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    src.start(t0); src.stop(t0+dur+.05);
+  }catch(e){}
+}
+function beep(freq,dur,type){ tone(freq,dur,type,0,.14); }
+const sfx = {
+  drums:function(){
+    [0,.22,.42,.58,.7,.79,.86,.92,.97,1.01].forEach(function(t){
+      tone(95,.16,"sine",t,.20,55); noiseHit(.05,3000,t,.05,"highpass");
+    });
+    tone(70,.35,"sine",1.12,.24,45); noiseHit(.18,5000,1.12,.10,"highpass");
+  },
+  reveal:function(){
+    tone(65,.7,"sine",0,.26,40); noiseHit(.5,300,0,.14,"lowpass",90);
+    tone(233,.55,"sawtooth",.08,.07); tone(247,.55,"sawtooth",.08,.07);
+    tone(466,.4,"triangle",.35,.10);
+  },
+  fanfare:function(){
+    [523,659,784,1047].forEach(function(n,i){ tone(n,.34,"triangle",i*.13,.16); tone(n/2,.34,"sine",i*.13,.08); });
+    tone(1319,.55,"triangle",.55,.16); tone(1047,.55,"sine",.55,.10);
+    noiseHit(.4,6000,.5,.05,"highpass");
+  },
+  escape:function(){
+    tone(950,.65,"sine",0,.15,260); tone(1425,.65,"triangle",0,.05,390);
+    noiseHit(.55,2400,.05,.08,"bandpass",500);
+    [660,554,440].forEach(function(n,i){ tone(n,.2,"triangle",.45+i*.14,.10); });
+  },
+  tick:function(final){
+    if(final){ tone(1175,.5,"triangle",0,.20); tone(587,.5,"sine",0,.12); noiseHit(.12,4000,0,.08,"highpass"); }
+    else tone(950,.07,"square",0,.07);
+  },
+  join:function(){ tone(587,.14,"sine",0,.13,880); tone(880,.2,"triangle",.1,.12); },
+  confirm:function(){ tone(784,.12,"triangle",0,.13); tone(1175,.22,"triangle",.09,.13); },
+  select:function(){ tone(660,.08,"triangle",0,.10); },
+  box:function(win){
+    noiseHit(.22,900,0,.12,"bandpass",2600);
+    tone(392,.16,"triangle",.05,.12,784);
+    if(win){ [784,988,1175,1568].forEach(function(n,i){ tone(n,.3,"triangle",.18+i*.11,.15); }); noiseHit(.35,6500,.45,.06,"highpass"); }
+    else { tone(330,.28,"triangle",.22,.10,262); }
+  },
+  start:function(){
+    tone(523,.14,"triangle",0,.14); tone(659,.14,"triangle",.13,.14);
+    tone(784,.22,"triangle",.26,.16); noiseHit(.16,5000,.26,.05,"highpass");
+  },
+  timeout:function(){
+    tone(392,.35,"sawtooth",0,.10,196); tone(262,.5,"triangle",.18,.12,131);
+    noiseHit(.3,500,.05,.08,"lowpass",140);
+  },
+  podium:function(){
+    [523,659,784,1047,784,1047,1319].forEach(function(n,i){ tone(n,.36,"triangle",i*.15,.16); tone(n/2,.36,"sine",i*.15,.08); });
+    tone(1568,.7,"triangle",1.1,.16); noiseHit(.5,6500,1.05,.06,"highpass");
+  }
+};
+function toggleSound(btn){
+  soundOn = !soundOn;
+  if(btn){ btn.textContent = soundOn ? "🔊 الصوت" : "🔇 مكتوم"; btn.setAttribute("aria-pressed", String(!soundOn)); }
+  if(soundOn){ unlockAudio(); beep(660,.12); }
+}
+
+$("soundBtn").onclick=function(){ toggleSound(this); };
+
 /* word, category */
 var WORDS=[
 ["خيمة","🏕️ كشتة"],["نار","🏕️ كشتة"],["حطب","🏕️ كشتة"],["كرسي","🏕️ كشتة"],["بطانية","🏕️ كشتة"],
@@ -655,12 +773,12 @@ function renumber(){
   });
   $("addPlayer").style.display=$("names").children.length>=12?"none":"block";
 }
-$("addPlayer").onclick=function(){ if($("names").children.length<12) addNameRow(""); };
+$("addPlayer").onclick=function(){ if($("names").children.length<12){ addNameRow(""); sfx.select(); } };
 ["","","",""].forEach(function(v){addNameRow(v)});
 $("roundsSeg").addEventListener("click",function(e){
   var b=e.target.closest("button"); if(!b)return;
   Array.prototype.forEach.call(this.children,function(x){x.classList.remove("sel")});
-  b.classList.add("sel"); roundsMode=b.dataset.r;
+  b.classList.add("sel"); roundsMode=b.dataset.r; sfx.select();
 });
 
 /* ---------- flow ---------- */
@@ -678,7 +796,7 @@ function startGame(){
   deck=shuffle(WORDS.slice()); round=0;
   nextRound();
 }
-$("startBtn").onclick=startGame;
+$("startBtn").onclick=function(){ sfx.confirm(); startGame(); };
 $("againBtn").onclick=function(){ scores=players.map(function(){return 0}); deck=shuffle(WORDS.slice()); round=0; nextRound(); };
 $("newPlayersBtn").onclick=function(){ show("s-setup"); };
 
@@ -733,7 +851,7 @@ var PEN_COLORS=["#102a43","#0b6bcb","#ff6b4a","#12a150","#ffc531","#8b5cf6"];
   PEN_COLORS.forEach(function(c,i){
     var b=document.createElement("button"); b.type="button"; b.className="swatch"+(i===0?" sel":"");
     b.style.background=c; b.setAttribute("aria-label","لون");
-    b.onclick=function(){ penColor=c; erasing=false; markTools(); };
+    b.onclick=function(){ penColor=c; erasing=false; markTools(); sfx.select(); };
     b.dataset.color=c; t.appendChild(b);
   });
   [4,8,14].forEach(function(s,i){
@@ -741,18 +859,18 @@ var PEN_COLORS=["#102a43","#0b6bcb","#ff6b4a","#12a150","#ffc531","#8b5cf6"];
     b.setAttribute("aria-label","سماكة القلم");
     var d=document.createElement("span"); d.className="sz"; d.style.width=s+"px"; d.style.height=s+"px";
     b.appendChild(d); b.dataset.size=s;
-    b.onclick=function(){ penSize=s; erasing=false; markTools(); };
+    b.onclick=function(){ penSize=s; erasing=false; markTools(); sfx.select(); };
     t.appendChild(b);
   });
   var er=document.createElement("button"); er.type="button"; er.className="toolBtn"; er.id="eraserBtn";
   er.textContent="🧽"; er.setAttribute("aria-label","ممحاة");
-  er.onclick=function(){ erasing=!erasing; markTools(); }; t.appendChild(er);
+  er.onclick=function(){ erasing=!erasing; markTools(); sfx.select(); }; t.appendChild(er);
   var un=document.createElement("button"); un.type="button"; un.className="toolBtn"; un.textContent="↩️";
   un.setAttribute("aria-label","تراجع");
-  un.onclick=function(){ strokes.pop(); redraw(); }; t.appendChild(un);
+  un.onclick=function(){ strokes.pop(); redraw(); sfx.select(); }; t.appendChild(un);
   var cl=document.createElement("button"); cl.type="button"; cl.className="toolBtn"; cl.textContent="🗑️";
   cl.setAttribute("aria-label","مسح الكل");
-  cl.onclick=function(){ strokes=[]; redraw(); }; t.appendChild(cl);
+  cl.onclick=function(){ strokes=[]; redraw(); sfx.select(); }; t.appendChild(cl);
   penSize=8;
 })();
 function markTools(){
@@ -817,47 +935,34 @@ if(window.visualViewport){
 }
 
 /* ---------- timer ---------- */
-var timeLeft=60, timerId=null, audioCtx=null;
-function beep(freq,dur){
-  try{
-    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended") audioCtx.resume();
-    var o=audioCtx.createOscillator(), g=audioCtx.createGain();
-    o.frequency.value=freq; o.type="sine";
-    g.gain.setValueAtTime(.18,audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime+dur);
-  }catch(e){}
-}
+var timeLeft=60, timerId=null;
 function paintTimer(){
   $("timerNum").textContent=ar(Math.max(0,timeLeft));
   $("timerFill").style.transform="scaleX("+(Math.max(0,timeLeft)/60)+")";
   $("timer").classList.toggle("low",timeLeft<=10);
 }
 function startDraw(){
+  sfx.start();
   strokes=[]; cur=null; erasing=false; penColor="#102a43"; penSize=8; markTools();
   show("s-draw"); sizeCanvas();
   timeLeft=60; paintTimer();
   clearInterval(timerId);
-  timerId=setInterval(function(){
-    timeLeft--; paintTimer();
-    if(timeLeft<=5&&timeLeft>0) beep(880,.12);
-    if(timeLeft<=0){ stopTimer(); beep(220,.5); if(navigator.vibrate)navigator.vibrate(300); roundResult(-1); }
-  },1000);
+  timerId=setInterval(timerTick,1000);
+}
+function timerTick(){
+  timeLeft--; paintTimer();
+  if(timeLeft<=10&&timeLeft>0) sfx.tick(false);
+  if(timeLeft<=0){ stopTimer(); sfx.tick(true); if(navigator.vibrate)navigator.vibrate(300); roundResult(-1); }
 }
 function stopTimer(){ clearInterval(timerId); timerId=null; }
 function resumeTimer(){
   if(timerId)return;
-  timerId=setInterval(function(){
-    timeLeft--; paintTimer();
-    if(timeLeft<=5&&timeLeft>0) beep(880,.12);
-    if(timeLeft<=0){ stopTimer(); beep(220,.5); if(navigator.vibrate)navigator.vibrate(300); roundResult(-1); }
-  },1000);
+  timerId=setInterval(timerTick,1000);
 }
 
 /* ---------- guessed ---------- */
 $("guessedBtn").onclick=function(){
+  sfx.confirm();
   stopTimer();
   var grid=$("pickGrid"); grid.innerHTML="";
   players.forEach(function(name,i){
@@ -867,7 +972,7 @@ $("guessedBtn").onclick=function(){
     d.textContent=name.trim().charAt(0)||"؟";
     var s=document.createElement("span"); s.textContent=name;
     b.appendChild(d); b.appendChild(s);
-    b.onclick=function(){ $("pickOverlay").classList.remove("on"); roundResult(i); };
+    b.onclick=function(){ sfx.confirm(); $("pickOverlay").classList.remove("on"); roundResult(i); };
     grid.appendChild(b);
   });
   $("pickOverlay").classList.add("on");
@@ -887,12 +992,13 @@ function roundResult(guesser){
     var b1=document.createElement("b"); b1.textContent="+٢"; rp.appendChild(b1);
     rp.appendChild(document.createTextNode("  •  "+players[drawer]+" "));
     var b2=document.createElement("b"); b2.textContent="+١"; rp.appendChild(b2);
-    beep(660,.15); setTimeout(function(){beep(990,.25)},160);
+    sfx.fanfare();
     confetti(50);
   }else{
     $("resultFace").textContent="⏰";
     $("resultLead").textContent="خلص الوقت! الكلمة كانت";
     $("resultPoints").textContent="لا نقاط هالجولة 😅";
+    sfx.timeout();
   }
   renderStand($("resultScores"),true);
   $("nextBtn").textContent = (round+1>=roundsTotal) ? "النتيجة النهائية 🏆" : "الجولة اللي بعدها ▶";
@@ -934,7 +1040,7 @@ function showFinal(){
   });
   renderStand($("finalScores"),true);
   show("s-final"); confetti(90);
-  beep(660,.15); setTimeout(function(){beep(880,.15)},170); setTimeout(function(){beep(1180,.3)},340);
+  sfx.podium();
 }
 function confetti(n){
   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
