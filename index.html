@@ -114,7 +114,16 @@ canvas{display:block;width:100%;height:440px;height:min(54vh,540px);height:min(5
 .toolBtn.sel{border-color:var(--ink);background:var(--yellow)}
 .toolBtn .sz{border-radius:50%;background:var(--ink);display:block}
 .guessBtn{width:100%;margin-top:14px;background:var(--green);color:#fff;font-size:30px;font-weight:900;border-radius:22px;padding:18px;box-shadow:0 6px 0 #0b6e37}
+.doneBtn{width:100%;margin-top:14px;background:var(--blue);color:#fff;font-size:30px;font-weight:900;border-radius:22px;padding:18px;box-shadow:0 6px 0 #074a8a}
+.guessTitle{flex:1;text-align:center;font-size:26px;font-weight:900;color:var(--ink)}
+.guessActions{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;flex:0 0 auto}
+.guessActions .guessBtn{margin-top:14px}
+.nobodyBtn{margin-top:14px;background:#fff;border:3px solid var(--coral);color:var(--coral);font-size:24px;font-weight:900;border-radius:22px;padding:18px 8px;box-shadow:0 6px 0 rgba(255,107,74,.35)}
+#s-draw.guessing .tools,#s-draw.guessing #timer{display:none}
+#s-draw.guessing canvas{cursor:default}
+[hidden]{display:none!important}
 
+@media(max-width:560px){.doneBtn{font-size:24px;padding:12px}.guessTitle{font-size:21px}.nobodyBtn{font-size:20px;padding:12px 6px}.guessActions{gap:8px}}
 /* Phone + iPad responsive rules are grouped at the end of this stylesheet. */
 
 /* overlay */
@@ -550,12 +559,17 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
   <section id="s-draw" class="screen">
     <div class="drawHead">
       <div class="timer" id="timer"><div class="timerFill" id="timerFill"></div><div class="timerNum" id="timerNum">٦٠</div></div>
+      <div class="guessTitle" id="guessTitle" hidden>👀 خمّنوا الرسمة!</div>
       <a class="homeLink" href="https://abdul-maz.github.io/kashta-games/#games" aria-label="العودة لصفحة ألعاب الكشتة">🏠 ألعاب الكشتة</a>
       <button class="exit" data-exit type="button">خروج ✕</button>
     </div>
     <div class="canvasWrap"><canvas id="cv"></canvas></div>
     <div class="tools" id="tools"></div>
-    <button class="guessBtn" id="guessedBtn" type="button">🎉 خمّنها!</button>
+    <button class="doneBtn" id="doneBtn" type="button">خلصت الرسم ✋</button>
+    <div class="guessActions" id="guessActions" hidden>
+      <button class="guessBtn" id="guessedBtn" type="button">🎉 خمّنها!</button>
+      <button class="nobodyBtn" id="nobodyBtn" type="button">ما حد عرفها 🤷</button>
+    </div>
   </section>
 
   <!-- ===== round result ===== -->
@@ -590,7 +604,7 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
     <h2>🎉 مين خمّنها؟</h2>
     <p>اللي خمّن +٢ &nbsp;•&nbsp; الرسام +١</p>
     <div class="pickGrid" id="pickGrid"></div>
-    <button class="ghost" id="pickCancel" type="button" style="width:100%;margin-top:14px">لا، كمّل رسم ↩</button>
+    <button class="ghost" id="pickCancel" type="button" style="width:100%;margin-top:14px">رجوع للرسمة ↩</button>
   </div>
 </div>
 
@@ -855,6 +869,7 @@ $("drawBtn").onclick=startDraw;
 /* ---------- drawing ---------- */
 var cv=$("cv"), ctx=cv.getContext("2d");
 var strokes=[], cur=null, penColor="#102a43", penSize=6, erasing=false;
+var drawPhase="drawing"; /* drawing | guessing */
 var PEN_COLORS=["#102a43","#0b6bcb","#ff6b4a","#12a150","#ffc531","#8b5cf6"];
 (function buildTools(){
   var t=$("tools");
@@ -914,12 +929,13 @@ function redraw(){
 }
 function pos(e){var r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
 cv.addEventListener("pointerdown",function(e){
+  if(drawPhase!=="drawing")return;
   e.preventDefault(); cv.setPointerCapture(e.pointerId);
   cur={color:erasing?"#ffffff":penColor,size:erasing?penSize*3:penSize,pts:[pos(e)]};
   strokes.push(cur); redraw();
 });
 cv.addEventListener("pointermove",function(e){
-  if(!cur)return; e.preventDefault();
+  if(drawPhase!=="drawing"||!cur)return; e.preventDefault();
   var p=pos(e), last=cur.pts[cur.pts.length-1];
   cur.pts.push(p);
   var r=cv.getBoundingClientRect();
@@ -951,9 +967,21 @@ function paintTimer(){
   $("timerFill").style.transform="scaleX("+(Math.max(0,timeLeft)/60)+")";
   $("timer").classList.toggle("low",timeLeft<=10);
 }
+function setDrawPhase(phase){
+  drawPhase=phase;
+  var guessing=phase==="guessing";
+  $("s-draw").classList.toggle("guessing",guessing);
+  $("guessTitle").hidden=!guessing;
+  $("doneBtn").hidden=guessing;
+  $("guessActions").hidden=!guessing;
+  cur=null;
+  /* tools/timer hide in guessing, so the canvas grows: resize + redraw keeps the full drawing */
+  requestAnimationFrame(sizeCanvas);
+}
 function startDraw(){
   sfx.start();
   strokes=[]; cur=null; erasing=false; penColor="#102a43"; penSize=8; markTools();
+  setDrawPhase("drawing");
   show("s-draw"); sizeCanvas();
   timeLeft=60; paintTimer();
   clearInterval(timerId);
@@ -973,6 +1001,7 @@ function resumeTimer(){
   if(!$("s-draw").classList.contains("on"))return;
   if($("exitOverlay").classList.contains("on"))return;
   if($("pickOverlay").classList.contains("on"))return;
+  if(drawPhase!=="drawing")return;
   timerId=setInterval(timerTick,1000);
 }
 /* opening the exit sheet during drawing really pauses the clock:
@@ -990,8 +1019,22 @@ function closeExitOverlay(){
   timerPausedByExit=false;
 }
 
+/* ---------- finished drawing -> guessing (no timer) ---------- */
+$("doneBtn").onclick=function(){
+  if(drawPhase!=="drawing")return;
+  sfx.confirm();
+  closeExitOverlay();
+  stopTimer();
+  setDrawPhase("guessing");
+};
+$("nobodyBtn").onclick=function(){
+  if(drawPhase!=="guessing")return;
+  roundResult(-2);
+};
+
 /* ---------- guessed ---------- */
 $("guessedBtn").onclick=function(){
+  if(drawPhase!=="guessing")return;
   sfx.confirm();
   closeExitOverlay();
   stopTimer();
@@ -1008,7 +1051,7 @@ $("guessedBtn").onclick=function(){
   });
   $("pickOverlay").classList.add("on");
 };
-$("pickCancel").onclick=function(){ $("pickOverlay").classList.remove("on"); resumeTimer(); };
+$("pickCancel").onclick=function(){ $("pickOverlay").classList.remove("on"); };
 
 function roundResult(guesser){
   stopTimer(); closeExitOverlay(); $("pickOverlay").classList.remove("on");
@@ -1025,6 +1068,11 @@ function roundResult(guesser){
     var b2=document.createElement("b"); b2.textContent="+١"; rp.appendChild(b2);
     sfx.fanfare();
     confetti(50);
+  }else if(guesser===-2){
+    $("resultFace").textContent="🤷";
+    $("resultLead").textContent="ما حد عرفها! الكلمة كانت";
+    $("resultPoints").textContent="لا نقاط هالجولة 😅";
+    /* no word-reveal sound */
   }else{
     $("resultFace").textContent="⏰";
     $("resultLead").textContent="خلص الوقت! الكلمة كانت";
