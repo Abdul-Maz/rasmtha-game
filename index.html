@@ -123,7 +123,7 @@ canvas{display:block;width:100%;height:440px;height:min(54vh,540px);height:min(5
 #s-draw.guessing canvas{cursor:default}
 [hidden]{display:none!important}
 
-@media(max-width:560px){.doneBtn{font-size:24px;padding:12px}.guessTitle{font-size:21px}.nobodyBtn{font-size:20px;padding:12px 6px}.guessActions{gap:8px}}
+@media(max-width:560px){.doneBtn{font-size:24px;padding:12px}.earlyGuessBtn{font-size:21px;padding:12px 6px}.drawActions{gap:8px}.guessTitle{font-size:21px}.nobodyBtn{font-size:20px;padding:12px 6px}.guessActions{gap:8px}}
 /* Phone + iPad responsive rules are grouped at the end of this stylesheet. */
 
 /* overlay */
@@ -137,6 +137,14 @@ canvas{display:block;width:100%;height:440px;height:min(54vh,540px);height:min(5
 .pick{display:flex;align-items:center;gap:10px;background:#f2f9ff;border:3px solid var(--line);border-radius:18px;padding:12px;font-size:20px;font-weight:900;color:var(--ink);text-align:right;min-height:64px}
 .pick .dot{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900}
 .pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick.sel{background:#e6f7ec;border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}
+.pick .check{margin-inline-start:auto;flex:0 0 auto;font-size:22px;color:var(--green);visibility:hidden}
+.pick.sel .check{visibility:visible}
+.pickConfirm{width:100%;margin-top:14px;background:var(--green);color:#fff;font-size:24px;font-weight:900;border-radius:18px;padding:14px;box-shadow:0 5px 0 #0b6e37}
+.pickConfirm:disabled{opacity:.45;box-shadow:none}
+.drawActions{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;flex:0 0 auto}
+.drawActions .doneBtn{margin-top:14px}
+.earlyGuessBtn{margin-top:14px;background:var(--green);color:#fff;font-size:26px;font-weight:900;border-radius:22px;padding:18px 8px;box-shadow:0 6px 0 #0b6e37}
 
 /* results */
 .bigWord{font-size:clamp(44px,13vw,68px);font-weight:900;text-align:center;margin:10px 0 2px;line-height:1.2}
@@ -565,7 +573,10 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
     </div>
     <div class="canvasWrap"><canvas id="cv"></canvas></div>
     <div class="tools" id="tools"></div>
-    <button class="doneBtn" id="doneBtn" type="button">خلصت الرسم ✋</button>
+    <div class="drawActions" id="drawActions">
+      <button class="doneBtn" id="doneBtn" type="button">خلصت الرسم ✋</button>
+      <button class="earlyGuessBtn" id="earlyGuessedBtn" type="button">🎉 خمّنها!</button>
+    </div>
     <div class="guessActions" id="guessActions" hidden>
       <button class="guessBtn" id="guessedBtn" type="button">🎉 خمّنها!</button>
       <button class="nobodyBtn" id="nobodyBtn" type="button">ما حد عرفها 🤷</button>
@@ -602,8 +613,9 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
 <div class="overlay" id="pickOverlay">
   <div class="sheet">
     <h2>🎉 مين خمّنها؟</h2>
-    <p>اللي خمّن +٢ &nbsp;•&nbsp; الرسام +١</p>
+    <p>اختار كل من خمّن صح: كل واحد +٢ &nbsp;•&nbsp; الرسام +١</p>
     <div class="pickGrid" id="pickGrid"></div>
+    <button class="pickConfirm" id="pickConfirm" type="button" disabled>تأكيد ✅</button>
     <button class="ghost" id="pickCancel" type="button" style="width:100%;margin-top:14px">رجوع للرسمة ↩</button>
   </div>
 </div>
@@ -972,7 +984,7 @@ function setDrawPhase(phase){
   var guessing=phase==="guessing";
   $("s-draw").classList.toggle("guessing",guessing);
   $("guessTitle").hidden=!guessing;
-  $("doneBtn").hidden=guessing;
+  $("drawActions").hidden=guessing;
   $("guessActions").hidden=!guessing;
   cur=null;
   /* tools/timer hide in guessing, so the canvas grows: resize + redraw keeps the full drawing */
@@ -1032,38 +1044,65 @@ $("nobodyBtn").onclick=function(){
   roundResult(-2);
 };
 
-/* ---------- guessed ---------- */
-$("guessedBtn").onclick=function(){
-  if(drawPhase!=="guessing")return;
+/* ---------- guessed (multi-select) ---------- */
+var selectedGuessers=[];
+function openPick(){
   sfx.confirm();
   closeExitOverlay();
   stopTimer();
+  selectedGuessers=[];
+  $("pickConfirm").disabled=true;
   var grid=$("pickGrid"); grid.innerHTML="";
   players.forEach(function(name,i){
     if(i===drawer)return;
     var b=document.createElement("button"); b.type="button"; b.className="pick";
+    b.setAttribute("aria-pressed","false");
     var d=document.createElement("span"); d.className="dot"; d.style.background=COLORS[i%COLORS.length];
     d.textContent=name.trim().charAt(0)||"؟";
     var s=document.createElement("span"); s.textContent=name;
-    b.appendChild(d); b.appendChild(s);
-    b.onclick=function(){ sfx.confirm(); $("pickOverlay").classList.remove("on"); roundResult(i); };
+    var c=document.createElement("span"); c.className="check"; c.textContent="✓";
+    b.appendChild(d); b.appendChild(s); b.appendChild(c);
+    b.onclick=function(){
+      sfx.confirm();
+      var at=selectedGuessers.indexOf(i);
+      if(at>=0)selectedGuessers.splice(at,1); else selectedGuessers.push(i);
+      b.classList.toggle("sel",at<0);
+      b.setAttribute("aria-pressed",at<0?"true":"false");
+      $("pickConfirm").disabled=selectedGuessers.length===0;
+    };
     grid.appendChild(b);
   });
   $("pickOverlay").classList.add("on");
+}
+$("guessedBtn").onclick=function(){ if(drawPhase==="guessing")openPick(); };
+$("earlyGuessedBtn").onclick=function(){ if(drawPhase==="drawing")openPick(); };
+$("pickConfirm").onclick=function(){
+  if(selectedGuessers.length===0)return;
+  sfx.confirm();
+  $("pickOverlay").classList.remove("on");
+  roundResult(selectedGuessers.slice());
 };
-$("pickCancel").onclick=function(){ $("pickOverlay").classList.remove("on"); };
+$("pickCancel").onclick=function(){
+  $("pickOverlay").classList.remove("on");
+  if(drawPhase==="drawing")resumeTimer();
+};
 
 function roundResult(guesser){
   stopTimer(); closeExitOverlay(); $("pickOverlay").classList.remove("on");
   $("resultRound").textContent=roundLabel();
   $("resultWord").textContent=word[0];
-  if(guesser>=0){
-    scores[guesser]+=2; scores[drawer]+=1;
+  if(Array.isArray(guesser)&&guesser.length>0){
+    guesser.forEach(function(i){scores[i]+=2;});
+    scores[drawer]+=1;
+    var names=guesser.map(function(i){return players[i]}).join(" و");
     $("resultFace").textContent="🎉";
-    $("resultLead").textContent="خمّنها "+players[guesser]+"! الكلمة كانت";
+    $("resultLead").textContent="خمّنها "+names+"! الكلمة كانت";
     var rp=$("resultPoints"); rp.textContent="";
-    rp.appendChild(document.createTextNode(players[guesser]+" "));
-    var b1=document.createElement("b"); b1.textContent="+٢"; rp.appendChild(b1);
+    guesser.forEach(function(i,idx){
+      if(idx>0)rp.appendChild(document.createTextNode("  •  "));
+      rp.appendChild(document.createTextNode(players[i]+" "));
+      var bb=document.createElement("b"); bb.textContent="+٢"; rp.appendChild(bb);
+    });
     rp.appendChild(document.createTextNode("  •  "+players[drawer]+" "));
     var b2=document.createElement("b"); b2.textContent="+١"; rp.appendChild(b2);
     sfx.fanfare();
