@@ -121,6 +121,22 @@ canvas{display:block;width:100%;height:440px;height:min(54vh,540px);height:min(5
 .nobodyBtn{margin-top:14px;background:#fff;border:3px solid var(--coral);color:var(--coral);font-size:24px;font-weight:900;border-radius:22px;padding:18px 8px;box-shadow:0 6px 0 rgba(255,107,74,.35)}
 #s-draw.guessing .tools,#s-draw.guessing #timer{display:none}
 #s-draw.guessing canvas{cursor:default}
+#s-draw.passGuess .canvasWrap{display:none}
+.guessPassPanel,.guessWritePanel{flex:0 0 auto;text-align:center;padding:10px 4px 2px}
+.guessPassPanel .avatar{width:104px;height:104px;font-size:46px;margin-top:8px}
+.guessProgress{font-size:17px;font-weight:800;color:var(--muted)}
+.guessWritePanel{width:100%}
+.guessInput{width:100%;box-sizing:border-box;margin-top:10px;border:3px solid var(--ink);border-radius:18px;padding:15px 16px;font:inherit;font-size:24px;font-weight:800;text-align:center;color:var(--ink);background:#fff}
+.guessInput:focus{outline:3px solid #8ec9f2;outline-offset:1px}
+.answerList{display:flex;flex-direction:column;gap:8px;margin:4px 0 16px}
+.answerRow{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-size:19px;font-weight:800;text-align:right}
+.answerRow .dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;flex:0 0 auto}
+.answerRow .who{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.answerRow .ans{flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.answerRow .mark{flex:0 0 auto;font-size:22px;font-weight:900}
+.answerRow.ok{border-color:var(--green);background:#e6f7ec}
+.answerRow.ok .mark{color:var(--green)}
+.answerRow.no .mark{color:var(--coral)}
 [hidden]{display:none!important}
 
 @media(max-width:560px){.doneBtn{font-size:24px;padding:12px}.earlyGuessBtn{font-size:21px;padding:12px 6px}.drawActions{gap:8px}.guessTitle{font-size:21px}.nobodyBtn{font-size:20px;padding:12px 6px}.guessActions{gap:8px}}
@@ -577,9 +593,17 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
       <button class="doneBtn" id="doneBtn" type="button">خلصت الرسم ✋</button>
       <button class="earlyGuessBtn" id="earlyGuessedBtn" type="button">🎉 خمّنها!</button>
     </div>
-    <div class="guessActions" id="guessActions" hidden>
-      <button class="guessBtn" id="guessedBtn" type="button">🎉 خمّنها!</button>
-      <button class="nobodyBtn" id="nobodyBtn" type="button">ما حد عرفها 🤷</button>
+    <div class="guessPassPanel" id="guessPassPanel" hidden>
+      <div class="avatar" id="guessAvatar"></div>
+      <p class="sub">📱 مرّر الجهاز إلى</p>
+      <div class="passName" id="guessPassName"></div>
+      <p class="guessProgress" id="guessProgress"></p>
+      <button class="big blue" id="imGuesser" type="button"></button>
+    </div>
+    <div class="guessWritePanel" id="guessWritePanel" hidden>
+      <div class="guessTitle" id="guessWriteTitle"></div>
+      <input class="guessInput" id="guessInput" type="text" maxlength="40" autocomplete="off" placeholder="اكتب تخمينك سرًا 🤫" aria-label="تخمينك">
+      <button class="guessBtn" id="guessConfirm" type="button">تأكيد ✅</button>
     </div>
   </section>
 
@@ -590,6 +614,7 @@ body.drawing .wrap,.wrap:has(#s-draw.on){
     <p class="sub center" id="resultLead">الكلمة كانت</p>
     <div class="bigWord" id="resultWord"></div>
     <div class="points" id="resultPoints"></div>
+    <div class="answerList" id="resultAnswers"></div>
     <div class="stand" id="resultScores"></div>
     <button class="big blue" id="nextBtn" type="button">الجولة اللي بعدها ▶</button>
   </section>
@@ -881,7 +906,7 @@ $("drawBtn").onclick=startDraw;
 /* ---------- drawing ---------- */
 var cv=$("cv"), ctx=cv.getContext("2d");
 var strokes=[], cur=null, penColor="#102a43", penSize=6, erasing=false;
-var drawPhase="drawing"; /* drawing | guessing */
+var drawPhase="drawing"; /* drawing | pass | write */
 var PEN_COLORS=["#102a43","#0b6bcb","#ff6b4a","#12a150","#ffc531","#8b5cf6"];
 (function buildTools(){
   var t=$("tools");
@@ -981,11 +1006,13 @@ function paintTimer(){
 }
 function setDrawPhase(phase){
   drawPhase=phase;
-  var guessing=phase==="guessing";
+  var guessing=phase!=="drawing";
   $("s-draw").classList.toggle("guessing",guessing);
-  $("guessTitle").hidden=!guessing;
+  $("s-draw").classList.toggle("passGuess",phase==="pass");
+  $("guessTitle").hidden=true;
   $("drawActions").hidden=guessing;
-  $("guessActions").hidden=!guessing;
+  $("guessPassPanel").hidden=phase!=="pass";
+  $("guessWritePanel").hidden=phase!=="write";
   cur=null;
   /* tools/timer hide in guessing, so the canvas grows: resize + redraw keeps the full drawing */
   requestAnimationFrame(sizeCanvas);
@@ -1002,7 +1029,7 @@ function startDraw(){
 function timerTick(){
   timeLeft--; paintTimer();
   if(timeLeft<=10&&timeLeft>0) sfx.tick(false);
-  if(timeLeft<=0){ stopTimer(); sfx.tick(true); if(navigator.vibrate)navigator.vibrate(300); roundResult(-1); }
+  if(timeLeft<=0){ stopTimer(); sfx.tick(true); if(navigator.vibrate)navigator.vibrate(300); startGuessPass(); }
 }
 function stopTimer(){ clearInterval(timerId); timerId=null; }
 function resumeTimer(){
@@ -1031,18 +1058,62 @@ function closeExitOverlay(){
   timerPausedByExit=false;
 }
 
-/* ---------- finished drawing -> guessing (no timer) ---------- */
+/* ---------- finished drawing / time up -> pass-and-write guessing ---------- */
+var guessQueue=[], guessPos=0, guessAnswers={};
+function normalizeGuess(t){
+  t=String(t||"").trim().toLowerCase();
+  t=t.replace(/[\u064B-\u065F\u0670\u0640]/g,"");
+  t=t.replace(/[إأآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
+  t=t.replace(/[^\u0621-\u064A0-9 ]+/g," ");
+  return t.split(/\s+/).filter(Boolean).map(function(w){
+    return (w.length>3&&w.indexOf("ال")===0&&w!=="الله")?w.slice(2):w;
+  }).join(" ");
+}
+function guessIsCorrect(t){
+  var a=normalizeGuess(t);
+  return a.length>0&&a===normalizeGuess(word[0]);
+}
+function startGuessPass(){
+  closeExitOverlay();
+  stopTimer();
+  guessQueue=players.map(function(_,i){return i}).filter(function(i){return i!==drawer});
+  guessPos=0; guessAnswers={};
+  showGuessPass();
+}
+function showGuessPass(){
+  var i=guessQueue[guessPos];
+  setDrawPhase("pass");
+  var av=$("guessAvatar"); av.textContent=players[i].trim().charAt(0)||"؟"; av.style.background=COLORS[i%COLORS.length];
+  $("guessPassName").textContent=players[i];
+  $("guessProgress").textContent="التخمين "+ar(guessPos+1)+" من "+ar(guessQueue.length)+" 🤫";
+  $("imGuesser").textContent="أنا "+players[i]+"، جاهز!";
+}
 $("doneBtn").onclick=function(){
   if(drawPhase!=="drawing")return;
   sfx.confirm();
-  closeExitOverlay();
-  stopTimer();
-  setDrawPhase("guessing");
+  startGuessPass();
 };
-$("nobodyBtn").onclick=function(){
-  if(drawPhase!=="guessing")return;
-  roundResult(-2);
+$("imGuesser").onclick=function(){
+  if(drawPhase!=="pass")return;
+  sfx.confirm();
+  var i=guessQueue[guessPos];
+  setDrawPhase("write");
+  $("guessWriteTitle").textContent="👀 وش الرسمة يا "+players[i]+"؟";
+  var inp=$("guessInput"); inp.value="";
+  setTimeout(function(){try{inp.focus()}catch(e){}},60);
 };
+function confirmWrittenGuess(){
+  if(drawPhase!=="write")return;
+  sfx.confirm();
+  guessAnswers[guessQueue[guessPos]]=$("guessInput").value.trim();
+  $("guessInput").value="";
+  guessPos++;
+  if(guessPos<guessQueue.length){ showGuessPass(); return; }
+  var correct=guessQueue.filter(function(i){return guessIsCorrect(guessAnswers[i])});
+  roundResult(correct,guessAnswers);
+}
+$("guessConfirm").onclick=confirmWrittenGuess;
+$("guessInput").addEventListener("keydown",function(e){ if(e.key==="Enter")confirmWrittenGuess(); });
 
 /* ---------- guessed (multi-select) ---------- */
 var selectedGuessers=[];
@@ -1074,7 +1145,6 @@ function openPick(){
   });
   $("pickOverlay").classList.add("on");
 }
-$("guessedBtn").onclick=function(){ if(drawPhase==="guessing")openPick(); };
 $("earlyGuessedBtn").onclick=function(){ if(drawPhase==="drawing")openPick(); };
 $("pickConfirm").onclick=function(){
   if(selectedGuessers.length===0)return;
@@ -1087,10 +1157,24 @@ $("pickCancel").onclick=function(){
   if(drawPhase==="drawing")resumeTimer();
 };
 
-function roundResult(guesser){
+function roundResult(guesser,writtenAnswers){
   stopTimer(); closeExitOverlay(); $("pickOverlay").classList.remove("on");
   $("resultRound").textContent=roundLabel();
   $("resultWord").textContent=word[0];
+  var ansBox=$("resultAnswers"); ansBox.innerHTML="";
+  if(writtenAnswers){
+    guessQueue.forEach(function(i){
+      var ok=guessIsCorrect(writtenAnswers[i]);
+      var row=document.createElement("div"); row.className="answerRow "+(ok?"ok":"no");
+      var d=document.createElement("span"); d.className="dot"; d.style.background=COLORS[i%COLORS.length];
+      d.textContent=players[i].trim().charAt(0)||"؟";
+      var who=document.createElement("span"); who.className="who"; who.textContent=players[i];
+      var ans=document.createElement("span"); ans.className="ans"; ans.textContent=writtenAnswers[i]||"—";
+      var mark=document.createElement("span"); mark.className="mark"; mark.textContent=ok?"✓ +٢":"✗";
+      row.appendChild(d); row.appendChild(who); row.appendChild(ans); row.appendChild(mark);
+      ansBox.appendChild(row);
+    });
+  }
   if(Array.isArray(guesser)&&guesser.length>0){
     guesser.forEach(function(i){scores[i]+=2;});
     scores[drawer]+=1;
@@ -1107,7 +1191,7 @@ function roundResult(guesser){
     var b2=document.createElement("b"); b2.textContent="+١"; rp.appendChild(b2);
     sfx.fanfare();
     confetti(50);
-  }else if(guesser===-2){
+  }else if(writtenAnswers||guesser===-2){
     $("resultFace").textContent="🤷";
     $("resultLead").textContent="ما حد عرفها! الكلمة كانت";
     $("resultPoints").textContent="لا نقاط هالجولة 😅";
